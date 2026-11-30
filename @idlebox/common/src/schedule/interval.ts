@@ -18,6 +18,9 @@ export function interval(ms: number, action: () => void, unref = false) {
 
 	return {
 		name: `interval(${ms}):${objectName(action)}`,
+		get disposed() {
+			return !timer;
+		},
 		dispose: () => {
 			if (!timer) return;
 			clearInterval(timer);

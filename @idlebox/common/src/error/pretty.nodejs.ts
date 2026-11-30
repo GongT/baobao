@@ -1,6 +1,6 @@
 import { relativePath } from '../path/normalizePath.js';
 import { globalObject } from '../platform/globalObject.js';
-import { isNative, isNodeJs } from '../platform/os.js';
+import { isNative, isNodeJs, isWeb } from '../platform/os.js';
 import { vscEscapeValue } from './pretty.vscode.js';
 import { parseStackLine, type IStructreStackLine } from './stack-parser.v8.js';
 import { createStackTraceHolder } from './stack-trace.js';
@@ -18,6 +18,10 @@ export function setErrorLogRoot(_root: string) {
 
 function isPrettyDisabled() {
 	return globalObject.DISABLE_PRETTY_ERROR || globalObject.process?.env?.DISABLE_PRETTY_ERROR;
+}
+
+function isTerminalDisabled() {
+	return globalObject.DISABLE_TERMINAL || globalObject.process?.env?.DISABLE_TERMINAL;
 }
 
 function isSelfPrint() {
@@ -75,7 +79,7 @@ export function prettyPrintError<ErrorType extends IError = IError>(type: string
 }
 
 const notifyMessage = isNodeJs
-	? '\x1B[2m设置环境变量 DISABLE_PRETTY_ERROR=yes 绕过格式化, 使用 PRETTY_ERROR_LOCATION 查看输出位置\x1B[0m'
+	? `\x1B[2m设置环境变量 DISABLE_PRETTY_ERROR=yes 绕过格式化, 使用 PRETTY_ERROR_LOCATION 查看输出位置${isWeb ? '' : ', 使用 DISABLE_TERMINAL 避免终端控制字符'}\x1B[0m`
 	: '设置全局变量 window.DISABLE_PRETTY_ERROR=true 绕过格式化';
 
 function red(s: string) {
@@ -170,8 +174,25 @@ export function prettyFormatError<ErrorType extends IError = IError>(e: ErrorTyp
 	return prettyFormatStack(stackLines, boundary).join('\n');
 }
 
+/**
+ * 生成终端超链接
+ * file不包含schema部分，必须绝对
+ */
+function hyperlink(display: string, file: string, row?: number, col?: number) {
+	let postfix = '';
+	if (row !== undefined) {
+		postfix = `#L${row}`;
+		if (col !== undefined) {
+			postfix += `,${col}`;
+		}
+	}
+
+	return `\x1B]8;;file://${file}${postfix}\x1B\\${display}\x1B]8;;\x1B\\`;
+}
+
 class Formatter {
 	private messageEnded = false;
+	private readonly terminalDisabled = isTerminalDisabled();
 
 	constructor() {
 		this.stringifyLine = this.stringifyLine.bind(this);
@@ -204,7 +225,17 @@ class Formatter {
 			}
 		}
 
-		return `${schema || ''}${rel}${row ? `:${row}` : ''}${col ? `:${col}` : ''}`;
+		const display = `${schema || ''}${rel}${row ? `:${row}` : ''}${col ? `:${col}` : ''}`;
+		console.log('>>> ', schema, file, '-->>', display);
+		if (this.terminalDisabled || (schema && schema !== 'file:')) {
+			/**
+			 * 磁盘文件可能没有schema，也可能是file:，暂不确定还有没有别的
+			 * 目前不支持非磁盘文件的情况
+			 */
+			return display;
+		}
+
+		return hyperlink(display, file, row, col);
 	}
 
 	private formatFunctionName(fn?: string, as?: string) {

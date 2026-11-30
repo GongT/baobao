@@ -67,7 +67,8 @@ export function patchExecaResult<T extends Options>(promise: ResultPromise<T>): 
 
 	function getP() {
 		if (middlePromise) return middlePromise;
-		middlePromise = promise.then(
+		middlePromise = Promise.prototype.then.call(
+			promise,
 			(data) => {
 				return Object.assign(data, { nodeChildProcess: promise.nodeChildProcess });
 			},
