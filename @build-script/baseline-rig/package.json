@@ -8,7 +8,7 @@
 	},
 	"scripts": {
 		"prepack": "",
-		"build": "",
+		"build": "pnpm dlx --package @biomejs/biome biome migrate --write --config-path=./package/biome.template.json",
 		"clean": "",
 		"test": "",
 		"watch": "",
@@ -20,7 +20,10 @@
 		"@biomejs/biome": "^2.5.7"
 	},
 	"publishConfig": {
-		"packCommand": ["publisher", "pack"]
+		"packCommand": [
+			"publisher",
+			"pack"
+		]
 	},
 	"sideEffects": false
 }

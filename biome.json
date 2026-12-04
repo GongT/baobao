@@ -1,5 +1,6 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.7/schema.json",
+	"root": false,
+	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -128,7 +129,12 @@
 			"includes": ["**/*.ts"]
 		},
 		{
-			"includes": ["**/*.test.ts", "**/tests/**/*.ts", "**/test/**/*.ts", "vitest.config.ts"],
+			"includes": [
+				"**/*.test.ts",
+				"**/tests/**/*.ts",
+				"**/test/**/*.ts",
+				"vitest.config.ts"
+			],
 			"linter": {
 				"rules": {
 					"performance": "off",
@@ -158,7 +164,14 @@
 			}
 		},
 		{
-			"includes": ["**/tsconfig.json", "**/tsconfig.*.json", "**/.vscode/*.json", "**/*.jsonc", "**/config/*.json", "!**/config/rig.json"],
+			"includes": [
+				"**/tsconfig.json",
+				"**/tsconfig.*.json",
+				"**/.vscode/*.json",
+				"**/*.jsonc",
+				"**/config/*.json",
+				"!**/config/rig.json"
+			],
 			"json": {
 				"formatter": {
 					"trailingCommas": "all"
