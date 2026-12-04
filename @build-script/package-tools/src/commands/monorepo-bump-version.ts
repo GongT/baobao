@@ -3,7 +3,7 @@ import { argv, CommandDefine, logger } from '@idlebox/cli';
 import { humanDate, type CancellationToken } from '@idlebox/common';
 import { Job, JobGraphBuilder } from '@idlebox/dependency-graph';
 import { CSI } from '@idlebox/terminal-control/constants';
-import { makeRe } from 'minimatch';
+import { minimatch } from 'minimatch';
 import { PackageManagerUsageKind } from '../common/package-manager/driver.abstract.js';
 import { increaseVersion } from '../common/package-manager/package-json.js';
 import { createPackageManager } from '../common/package-manager/package-manager.js';
@@ -46,7 +46,7 @@ class BumpVersionJob extends Job<void> {
 		console.log(`📦 [${(index + 1).toFixed(0).padStart(w)}/${length}] ${this.project.name}`);
 		if (this.project.packageJson.private && !options.allowPrivate) {
 			console.log(`  🛑 跳过，private=true: ${this.project.name}`);
-		} else if (options.skip > index + 1 || options.exclude?.test(this.project.name)) {
+		} else if (options.skip > index + 1 || options.exclude?.(this.project.name)) {
 			console.log(`  ⏩ ${CSI}2m跳过${CSI}0m`);
 		} else if (options.force) {
 			changedPackages.push(this.project.name);
@@ -83,20 +83,19 @@ class BumpVersionJob extends Job<void> {
 	protected override async _stop(): Promise<void> {}
 }
 
+function createExclude(excludes: readonly string[]) {
+	return (name: string) => {
+		for (const exclude of excludes) {
+			if (minimatch(name, exclude, { platform: 'linux' })) {
+				return true;
+			}
+		}
+		return false;
+	};
+}
+
 function options() {
 	const excludes = argv.multiple(['--exclude']);
-	let excludeReg: RegExp | undefined;
-	if (excludes.length > 0) {
-		const regTxt = [];
-		for (const exclude of excludes) {
-			const match = makeRe(exclude, { platform: 'linux' });
-			if (!match) {
-				throw new Error(`无法解析排除模式: ${exclude}`);
-			}
-			regTxt.push(match.source);
-		}
-		excludeReg = new RegExp(`^(${regTxt.join('|')})$`);
-	}
 
 	const skip = Number.parseInt(argv.single(['--skip']) || '0', 10);
 	if (Number.isNaN(skip)) {
@@ -113,7 +112,7 @@ function options() {
 	}
 
 	return {
-		exclude: excludeReg,
+		exclude: excludes.length ? createExclude(excludes) : undefined,
 		skip: skip,
 		force: force,
 		always: always,

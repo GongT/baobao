@@ -28,12 +28,12 @@
 	},
 	"dependencies": {
 		"@idlebox/node": "workspace:~",
-		"execa": "^10.0.1"
+		"execa": "^10.2.1"
 	},
 	"devDependencies": {
 		"@idlebox/common": "workspace:~",
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3"
+		"@types/node": "^26.6.11"
 	},
 	"publishConfig": {
 		"packCommand": ["publisher", "pack"]

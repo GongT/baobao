@@ -20,7 +20,7 @@ Then read when needed:
 
 # Memory
 
-*This is not a forced rule.*
+_This is not a forced rule._
 
 you can reconstruct rules files in `.agent` into memory storage, for better and faster access.
 

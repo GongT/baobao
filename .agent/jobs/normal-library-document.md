@@ -1,6 +1,6 @@
 ---
-Don't read comment in this file, it's for human only.
----
+
+## Don't read comment in this file, it's for human only.
 
 # where is the document
 
@@ -11,7 +11,7 @@ Don't read comment in this file, it's for human only.
 
 you should read the codebase, and findout what is the main purpose of this package. which functions, classes are the main entry point for users, and which are just helpers.
 
-for example, the `@idlebox/logger` provides two main functions: `createLogger` and `createRootLogger`, there are many helper functions, but also a important enum named `EnableLogLevel`, user need this enum to use the main functions, so it should be treated as part of main API.      
+for example, the `@idlebox/logger` provides two main functions: `createLogger` and `createRootLogger`, there are many helper functions, but also a important enum named `EnableLogLevel`, user need this enum to use the main functions, so it should be treated as part of main API.  
 you can also see that logger library is using template literal, which is different from other libraries, so this must be described at the beginning of the document.
 
 you should write the document focused on how to use the main API, and put other symbols to the API section.
@@ -22,7 +22,7 @@ after writing the document, you should comapre it with the old document, if ther
 
 ## template
 
-````markdown
+```markdown
 # {package name}
 
 这里是这个包的简要介绍，<=300 Chinese characters.
@@ -40,4 +40,4 @@ after writing the document, you should comapre it with the old document, if ther
 ## Reference
 
 [see this](https://xxxxx)
-````
+```

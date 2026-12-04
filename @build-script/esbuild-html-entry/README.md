@@ -1,9 +1,9 @@
 # yet another esbuild html entry plugin
 
 ### Usage:
-```js
-import { HtmlEntryPlugin } from '@gongt/esbuild-html-entry'
 
+```js
+import { HtmlEntryPlugin } from '@gongt/esbuild-html-entry';
 
 const ctx = await esbuild.context({
 	entryPoints: ['src/index.html'],
@@ -20,6 +20,7 @@ await ctx.dispose();
 ```
 
 ### Then write HTML like this:
+
 ```html
 <!doctype html>
 <html>
@@ -40,4 +41,5 @@ await ctx.dispose();
 ```
 
 ### Note:
-* esbuild will bundle files into one, so only first &lt;script> and &lt;link> tag will be used, and type/defer etc will be same value0.
+
+- esbuild will bundle files into one, so only first &lt;script> and &lt;link> tag will be used, and type/defer etc will be same value0.

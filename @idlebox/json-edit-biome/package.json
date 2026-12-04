@@ -26,15 +26,15 @@
 		"@idlebox/json-extends-loader": "workspace:~",
 		"@idlebox/node": "workspace:~",
 		"@idlebox/package-bin": "workspace:~",
-		"execa": "^10.0.1"
+		"execa": "^10.2.1"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "*",
-		"@biomejs/js-api": "*",
-		"@biomejs/wasm-nodejs": "*",
+		"@biomejs/biome": "^2.6.10",
+		"@biomejs/js-api": "^6.1.0",
+		"@biomejs/wasm-nodejs": "^2.6.10",
 		"@idlebox/json-edit": "workspace:~",
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3"
+		"@types/node": "^26.6.11"
 	},
 	"peerDependencies": {
 		"@biomejs/biome": "*",

@@ -1,14 +1,14 @@
 packages:
   - .
   - .opencode/tools
-  - '@mpis/*'
-  - '@build-script/*'
-  - '@gongt/*'
-  - '@gongt/*/example'
-  - '@gongt/*/examples/*'
-  - '@idlebox/*'
-  - '@idlebox/itypes/subpackages/*'
-  - '@internal/*'
+  - "@mpis/*"
+  - "@build-script/*"
+  - "@gongt/*"
+  - "@gongt/*/example"
+  - "@gongt/*/examples/*"
+  - "@idlebox/*"
+  - "@idlebox/itypes/subpackages/*"
+  - "@internal/*"
   - standalone/*
 
 enablePrePostScripts: true
@@ -38,12 +38,12 @@ unsafePerm: true
 verifyDepsBeforeRun: false
 
 allowBuilds:
-  '@biomejs/biome': true
+  "@biomejs/biome": true
   esbuild: true
-  '@swc/core': true
+  "@swc/core": true
 
 overrides:
-  ajv: '^8.17.1'
+  ajv: "^8.17.1"
 packageExtensions:
   "@rushstack/heft-typescript-plugin":
     dependencies:
@@ -51,10 +51,11 @@ packageExtensions:
 
 # 使用国内镜像源以加快依赖下载速度，workflow中会根据需要替换为官方源
 registry: https://registry.npmmirror.com
-savePrefix: '~'
+savePrefix: "~"
 
 saveWorkspaceProtocol: rolling
 
 autoInstallPeers: false
 resolvePeersFromWorkspaceRoot: true
 strictPeerDependencies: false
+minimumReleaseAge: 0

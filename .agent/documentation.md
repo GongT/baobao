@@ -14,7 +14,8 @@ when writing document for their main package, you need also read their code to g
 
 when the main package is re-exporting symbols from private helper, the symbol should be treated as if it's defined in the main package.
 
- for example:
+for example:
+
 - @idlebox/node-error-codes - part of @idlebox/common
 - @idlebox/errors - part of @idlebox/common
 - @idlebox/cli-help-builder - part of @idlebox/cli
@@ -27,28 +28,32 @@ they don't have a main purpose, their document is a list of description of each 
 the main challenge is to keep all important details, but drop unnecessary information to make the document clean and easy to read.
 
 for example:
+
 - @idlebox/browser
 - @idlebox/browser-*
 - @idlebox/common
 - @idlebox/node
 
 for these kind of package:
+
 - you already have a joblist from tool `update-documents`, if not, execute it before continue.
 - don't do work not listed, or if you think the human-maintained tool de-sync from reality, for example some listed file is missing, report them later.
 - follow the steps from [this file](jobs/function-library-document.md)
 
 3. **libraries**
-they have a main purpose, their document should be focused on how to use it.
+   they have a main purpose, their document should be focused on how to use it.
 
 maybe they are also have some additional functions, place them at the end of the document, don't write too much details.
 
 for example:
+
 - everything in @idlebox scope except the ones mentioned above
 - @mpis/client
 - @mpis/server
 - @mpis/shared
 
 for this kind of package:
+
 - follow the steps from [this file](jobs/normal-library-document.md)
 
 4. **executable**
@@ -58,6 +63,7 @@ They have one or more executables, their document should be focused on what is a
 sometimes they can be used as a library too, but you only need to make a list/table about call signatures, since all usage is already described at executable section.
 
 for example:
+
 - @gongt/pnpm-instead-npm
 - @build-script/autoindex
 - @build-script/biomejs-step-by-step
@@ -66,6 +72,7 @@ for example:
 - in @mpis scope, everything not listed in libraries section
 
 for these kind of package:
+
 - follow the steps from [this file](jobs/executable-document.md)
 
 5. **internal and WIP packages**
@@ -85,19 +92,18 @@ for example:
 this is the overall steps to update documents.
 
 1. check if the document branch is checked out at `docs` branch.
-	- if not exists, stop working and tell user run `git clone --branch docs --single-branch --depth 3 https://github.com/gongt/baobao.git gh-docs`.
-	- if exists but not up to date, run `git pull --ff-only` by yourself, if there is any error, immediately stop and report.
+   - if not exists, stop working and tell user run `git clone --branch docs --single-branch --depth 3 https://github.com/gongt/baobao.git gh-docs`.
+   - if exists but not up to date, run `git pull --ff-only` by yourself, if there is any error, immediately stop and report.
 1. wait for actual works complete
 1. commit docs changes, with commit message: `docs: update API documents for {list of packages with changes, separated by comma}`, no "what is change". don't push.
 
-
 ## additional notice
 
-* read the source code, consult but don't trust comments.
-* if some source code is not clear enough on logic, notice after all jobs complete.
-* for any file written, there must be a `<!-- commit:xxx -->` comment at the very first line, with `xxx` is the commit hash of current workspace (not the docs folder), even there are files not committed. don't touch this in an unchanged document.
-* remember this document will be hosted without source code, so when you write a link to source code, it should be a link to `https://github.com/gongt/baobao` (this package's git repo), not a relative path.
-* it's encourage to use links to source code, but don't write too much. for example, a huge error codes enum, "this is a wrapper of [that]() tool" is good. but "you can see what is this function do by looking at [the source code]()" is not a good one.
+- read the source code, consult but don't trust comments.
+- if some source code is not clear enough on logic, notice after all jobs complete.
+- for any file written, there must be a `<!-- commit:xxx -->` comment at the very first line, with `xxx` is the commit hash of current workspace (not the docs folder), even there are files not committed. don't touch this in an unchanged document.
+- remember this document will be hosted without source code, so when you write a link to source code, it should be a link to `https://github.com/gongt/baobao` (this package's git repo), not a relative path.
+- it's encourage to use links to source code, but don't write too much. for example, a huge error codes enum, "this is a wrapper of [that]() tool" is good. but "you can see what is this function do by looking at [the source code]()" is not a good one.
 
 ## symbols rule
 
@@ -110,6 +116,7 @@ treat methods and properties the same. method is just a property with function t
 no more than 3 different examples for single symbol. strict syntax is not needed, for example, not important details can use a "..." to replace. if the usage is very simple, examples can be omitted.
 
 arguments and return values should be documented only if they are not obvious. for example:
+
 - you never need to document "`void` means no return value"
 - no need describe well known types like: "a Promise that resolves to a SomeClass", just "SomeClass" is enough.
 
@@ -131,7 +138,7 @@ h5 and below are free to use.
 
 **function signature**
 
-`````markdown
+````markdown
 #### calculateAdd
 
 这个函数计算两个数字之和。
@@ -151,11 +158,11 @@ function calculateAdd(a: number, b: number): number;
 这里是函数的特殊说明，如果有的话
 
 **示例**
+
 ```typescript
 calculateAdd(1, 2); // 返回 3
 ```
-
-`````
+````
 
 **class**
 
@@ -195,7 +202,6 @@ push(item: T): void;
 ```typescript
 resize(newSize: number): void;
 ```
-
 ````
 
 **variable, constants and enum**
@@ -221,5 +227,4 @@ enum Color {
   Blue = "blue"
 }
 ```
-
 ````

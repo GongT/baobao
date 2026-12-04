@@ -1,9 +1,10 @@
 # cli tools
 
 统合包:
-* [@idlebox/args](../args)
-* [@idlebox/cli-help-builder](../builder)
-* [@idlebox/logger](../logger)
+
+- [@idlebox/args](../args)
+- [@idlebox/cli-help-builder](../builder)
+- [@idlebox/logger](../logger)
 
 ### Usage
 
@@ -12,8 +13,7 @@
 ```ts
 import { makeApplication } from '@idlebox/cli';
 
-await makeApplication('some-cli', 'a tool for better life')
-	.dynamic(import.meta.dirname, 'commands/**/*.command.js');
+await makeApplication('some-cli', 'a tool for better life').dynamic(import.meta.dirname, 'commands/**/*.command.js');
 ```
 
 ### static

@@ -19,15 +19,15 @@
 	"dependencies": {
 		"@idlebox/common": "workspace:~",
 		"@idlebox/node": "workspace:~",
-		"execa": "^10.0.1"
+		"execa": "^10.2.1"
 	},
 	"devDependencies": {
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3",
-		"@types/rolldown": "npm:rolldown@^1.2.3",
-		"rollup": "^4.62.4",
+		"@types/node": "^26.6.11",
+		"@types/rolldown": "npm:rolldown@^1.4.0",
+		"rollup": "^4.69.3",
 		"typescript": "^7.0.2",
-		"vite": "^8.2.0"
+		"vite": "^8.4.1"
 	},
 	"publishConfig": {
 		"packCommand": ["publisher", "pack"]

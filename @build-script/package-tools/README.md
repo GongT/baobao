@@ -30,7 +30,6 @@ Usage:
  * run-if-version-mismatch  如果版本号改变，则运行命令
 ```
 
-
 ## 可用工具
 
 <details open>
@@ -50,21 +49,21 @@ Usage:
 
 <details>
   <summary>实现细节</summary>
-  
+
 1. 调用`npm-registry-fetch`包，从npm下载最新的`package.json`，它支持标准http缓存和代理设置
 1. 和本地的`package.json`比较`version`字段
-    - 如果本地版本号大于远程，则直接判定为`有修改`
+   - 如果本地版本号大于远程，则直接判定为`有修改`
 1. 从npm下载dist.tarball指定的压缩包，解压到一个临时目录中
 1. 在包目录中运行`npm pack`（也支持pnpm）得到压缩包
 1. 检查两个压缩包是否相同
-	1. 在临时目录中初始化git仓库
-	1. 立即提交前面解压结果
-	1. 将打包结果覆盖到同一个目录中
-	1. 再次提交
-	1. 检查`git log`输出的内容（强制LANG=C）
-		- 如果没有任何修改，则判定为`无修改`
+   1. 在临时目录中初始化git仓库
+   1. 立即提交前面解压结果
+   1. 将打包结果覆盖到同一个目录中
+   1. 再次提交
+   1. 检查`git log`输出的内容（强制LANG=C）
+      - 如果没有任何修改，则判定为`无修改`
 1. 如果有`--bump`，调用`semver`修改`package.json`中的`version`字段
-2. 否则输出`有修改`
+1. 否则输出`有修改`
 </details>
 </details>
 
@@ -81,7 +80,6 @@ Eg: njspkg run-if-version-mismatch --flush -- pnpm publish --no-git-checks
 
 </details>
 
-
 <details open>
 <summary><h2>run-if-version-mismatch - 在每个项目中运行npm run watch脚本</h2></summary>
 
@@ -93,12 +91,11 @@ Eg: njspkg run-if-version-mismatch --flush -- pnpm publish --no-git-checks
 
 </details>
 
-
 <details open>
 <summary><h2>monorepo-publish - 判断包内容，如果有修改就发布到npm</h2></summary>
 
-
 相当于按照依赖顺序，在每个项目中：
+
 1. `njspkg detect-package-change --bump`
 1. `njspkg run-if-version-mismatch -- pnpm run publish`
 

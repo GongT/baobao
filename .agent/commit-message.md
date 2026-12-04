@@ -24,16 +24,15 @@ Write the commit message to `.git/COMMIT_EDITMSG` file if user did not specify w
 
 # template
 
-	[package name 1] single line information about changes in this package
-	[package name 2] single line information about changes in this package
+    [package name 1] single line information about changes in this package
+    [package name 2] single line information about changes in this package
 
-	information about changes that don't belong to any package, if applicable
+    information about changes that don't belong to any package, if applicable
 
 # good commit message example
 
+    [@idlebox/node] 修复 README 中的一个拼写错误
+    [@build-script/monorepo-lib] 添加对 package.yaml 的支持
 
-	[@idlebox/node] 修复 README 中的一个拼写错误
-	[@build-script/monorepo-lib] 添加对 package.yaml 的支持
-
-	更新 README，添加新的使用示例
-	修复了一个workflow.ts中的bug
+    更新 README，添加新的使用示例
+    修复了一个workflow.ts中的bug

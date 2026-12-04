@@ -11,7 +11,6 @@ pnpm add @mpis/manager
 pnpm exec build-manager <build|watch|clean>
 ```
 
-
 ### 包要求
 
 有 `build` `watch` `clean` 三个脚本。（只有`build`是必须，`watch`默认=`build -w`，`clean`默认什么都不做），如果确实需要跳过，则设置`"build": ""`。

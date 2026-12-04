@@ -24,8 +24,8 @@
 	},
 	"private": true,
 	"devDependencies": {
-		"@biomejs/js-api": "^6.0.0",
-		"@biomejs/wasm-nodejs": "^2.5.14",
+		"@biomejs/js-api": "^6.1.0",
+		"@biomejs/wasm-nodejs": "^2.6.10",
 		"@build-script/baseline-rig": "workspace:~",
 		"@build-script/create-wrapper-script": "workspace:~",
 		"@build-script/rushstack-config-loader": "workspace:~",
@@ -36,9 +36,9 @@
 		"@idlebox/native-executer": "workspace:~",
 		"@idlebox/node": "workspace:~",
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3",
+		"@types/node": "^26.6.11",
 		"comment-json": "^5.0.0",
-		"execa": "^10.0.1",
+		"execa": "^10.2.1",
 		"typescript": "^7.0.2",
 		"unipm": "workspace:~",
 		"vite-node": "^6.0.0"

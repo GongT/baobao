@@ -24,17 +24,22 @@ this apply to both try-catch and promise catch.
 For example:
 
 ```typescript
-try {} catch (e: any) { // bad: catch type is any
+try {
+} catch (e: any) {
+	// bad: catch type is any
 	const error = e as Error; // bad: force type conversion, may cause runtime error if e is not an Error
 	console.error(error.message);
 }
-try {} catch (e) {
+try {
+} catch (e) {
 	// good: use convertCaughtError()
 	const error = convertCaughtError(e);
 	console.error(error.message);
 }
-try {} catch (e) {
-	if (e instanceof TypeError) doSomething(); // good: instanceof
+try {
+} catch (e) {
+	if (e instanceof TypeError)
+		doSomething(); // good: instanceof
 	else throw e; // good: rethrow without know it's type
 }
 ```
@@ -42,6 +47,7 @@ try {} catch (e) {
 ## grammar
 
 #### prefer `Map.get()` over `Map.has()` + `Map.get()`
+
 ```typescript
 // bad
 if (map.has(key)) return map.get(key);
@@ -56,7 +62,7 @@ if (map.has(key)) doSomething();
 
 ## path
 
-- prefer `resolve()` over `join()`. 
+- prefer `resolve()` over `join()`.
 - prefer strings over `URL`.
 - prefer `dirname(path)` over `resolve(path, '..')`, except multiple levels.
 - prefer `import.meta.dirname` and `import.meta.filename` over `import.meta.url` when possible. only use `url` when definitely required.
@@ -66,12 +72,14 @@ if (map.has(key)) doSomething();
 ## organize
 
 - prevent anonymous regexp literals, name each one, best at module level.
-	```typescript
-	const oneWord = /\b[a-z]+\b/; // good, named
-	someString.replace(oneWord, '~'); // good, named
 
-	someString.replace(/\s+/g, ' '); // bad, anonymous
-	```
+  ```typescript
+  	const oneWord = /\b[a-z]+\b/; // good, named
+  	someString.replace(oneWord, '~'); // good, named
+
+  	someString.replace(/\s+/g, ' '); // bad, anonymous
+  ```
+
 - module level variables declaraion must before any functions, class.
 - interface name should start with capital I when applicable.
 - interface with high relatedness with a class or function should be declared just before the class or function. otherwise, it should be declared after variables, before functions or classes.
@@ -82,11 +90,12 @@ if (map.has(key)) doSomething();
 use loggers from `@idlebox/logger` if its is available as a dependency. otherwise `debug`. if no `debug` module, use `console` directly.
 
 for `@idlebox/logger`:
+
 - template string is supported and preferred, like `` logger.debug`Hello ${name}` ``
-- complex variable in message should never be stringify (wrong: `` logger.debug`${JSON.stringify(some_object)} ``)
+- complex variable in message should never be stringify (wrong: ``logger.debug`${JSON.stringify(some_object)}``)
 - there are "commands" support, the command always english and no spaces around '<>', no "arguments" is supported, one and only one variable must be provided. for example:
   - `` logger.warn`missing file: relative<${file}>` ``
-  - `` logger.error`错误list<${mapObj}>` `` 
+  - `` logger.error`错误list<${mapObj}>` ``
 - supported commands is in `@idlebox/logger/src/functions/builtin-commands.ts`
 
 We follow the convention of using standard error for logging, and standard output for normal output, like most linux command line tools. `@idlebox/logger` and `debug` both write to standard error.
@@ -100,7 +109,7 @@ Use `console.log` instead of `process.stdout.write` for normal output.
 
 ## online resources
 
-* [Node.js Documentation](https://nodejs.org/api/)
-* Context 7 MCP
+- [Node.js Documentation](https://nodejs.org/api/)
+- Context 7 MCP
 
 Note: don't check context7 for this project itself, since it's no way up-to-date!

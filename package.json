@@ -8,6 +8,7 @@
 		"rebuild": "bash scripts/simple-clean.sh ; node @mpis/monorepo/loader/bin.devel.js build",
 		"watch": "node @mpis/monorepo/loader/bin.devel.js watch",
 		"package-tools": "node @build-script/package-tools/bins/load.devel.js",
+		"upgrade-dependencies": "node @build-script/package-tools/bins/load.devel.js monorepo-upgrade",
 		"monorepo": "node @mpis/monorepo/loader/bin.devel.js",
 		"link": "node @build-script/package-tools/bins/load.devel.js monorepo-link-binaries --recursive",
 		"check": "node @internal/scripts/loader/repo-check-all.js",
@@ -17,17 +18,17 @@
 		"agent-tool": "node @internal/scripts/loader/agent-tool.js"
 	},
 	"devDependencies": {
-		"@babel/core": "^8.0.1",
-		"@babel/plugin-proposal-decorators": "^8.0.2",
-		"@biomejs/biome": "^2.5.7",
+		"@babel/core": "^8.1.5",
+		"@babel/plugin-proposal-decorators": "^8.1.5",
+		"@biomejs/biome": "^2.6.10",
 		"@internal/scripts": "workspace:~",
-		"@rolldown/plugin-babel": "^0.2.3",
-		"@types/node": "^26.6.3",
-		"browserslist": "^4.28.7",
-		"execa": "^10.0.1",
+		"@rolldown/plugin-babel": "^0.3.2",
+		"@types/node": "^26.6.11",
+		"browserslist": "^4.29.6",
+		"execa": "^10.2.1",
 		"typescript": "^7.0.2",
-		"vitest": "^4.1.10",
-		"why-is-node-running": "^3.2.2"
+		"vitest": "^5.1.2",
+		"why-is-node-running": "^3.2.3"
 	},
 	"packageManager": "pnpm@12.3.4"
 }

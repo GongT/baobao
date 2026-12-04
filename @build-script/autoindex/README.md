@@ -4,20 +4,21 @@
 
 -   “整个项目”是指通过TypeScript api，获取到“运行tsc -p时会读取的文件”列表
 
-
 ### 使用方法
+
 ```bash
 autoindex [--watch] [--debug] [...] project
 ```
 
 可用选项：
+
 -   `-w, --watch`: 监听文件变化，自动更新索引
 -   `-d, --debug`: 输出调试信息
 
 -   `-o, --output <filename>`: 输出文件路径，默认为`./autoindex.generated`，相对于`tsconfig.json`所在目录。
 
--   `--exclude <pattern>`: 排除某些文件或目录，可多个。*相当于额外添加到tsconfig.json的`exclude`字段中*
--   `--include <pattern>`: 包含某些文件或目录，可多个。*相当于额外添加到tsconfig.json的`include`字段中*
+-   `--exclude <pattern>`: 排除某些文件或目录，可多个。_相当于额外添加到tsconfig.json的`exclude`字段中_
+-   `--include <pattern>`: 包含某些文件或目录，可多个。_相当于额外添加到tsconfig.json的`include`字段中_
 
 -   `-b, --blacklist <pattern>`: 忽略匹配的符号名称，可多个，仅支持 * 作为通配符。
 
@@ -26,4 +27,4 @@ autoindex [--watch] [--debug] [...] project
 
 -   `--no-config`: 不读取`config/autoindex.json`文件，仅使用命令行参数。
 
--   `project`:  项目使用的tsconfig.json路径（或其目录）。
+-   `project`: 项目使用的tsconfig.json路径（或其目录）。

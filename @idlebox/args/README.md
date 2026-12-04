@@ -17,7 +17,6 @@ args.multi(['--long', '-s']); // -> 'value', 'short', 'l', 's'
 
 args.single('--one'); // -> ''
 args.multi('--two'); // -> ['2']
-
 ```
 
 ### flag参数:
@@ -119,7 +118,6 @@ args.single(['-v']); // throw!
 args.single(['-m', '--mm']);
 args.single(['--mm', '-m']); // throw!
 
-
 // 不同range也不能混用
 // at(x) 实际是 range(x, 1) 的简写
 args.at(2); // -> undefined
@@ -137,8 +135,8 @@ args.unused(); // -> []
 
 ### 子命令:
 
-* 子命令是一个特殊的位置参数，可以和其他参数混在一起（当然不能在--后）
-* flag不区分位置，子命令的flag也可以放在前面
+- 子命令是一个特殊的位置参数，可以和其他参数混在一起（当然不能在--后）
+- flag不区分位置，子命令的flag也可以放在前面
 
 ```typescript
 // argv1 和 argv2 使用的结果是完全相同的

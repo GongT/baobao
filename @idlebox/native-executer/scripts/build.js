@@ -11,6 +11,7 @@ import { distResolver, make } from './config.js';
 
 const log = debug('executer:e:build');
 const logCi = debug('ci:executer');
+const firstAt = /^@/;
 
 export const resolveOutput = await main();
 
@@ -18,7 +19,7 @@ async function generateOutDir() {
 	const packageJsonPath = findoutBinaryPackage();
 	const { default: packageJson } = await import(packageJsonPath, { with: { type: 'json' } });
 	assert.ok(packageJson.name, `包 ${packageJsonPath} 缺少name字段`);
-	const outId = packageJson.name.replace(/^@/, '').replace(/\//g, '-');
+	const outId = packageJson.name.replace(firstAt, '').replace(/\//g, '-');
 
 	return `.JIT/${outId}`;
 }

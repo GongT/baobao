@@ -17,13 +17,10 @@
 		"prepublishOnly": "internal-prepublish-deny"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.5.7"
+		"@biomejs/biome": "^2.6.10"
 	},
 	"publishConfig": {
-		"packCommand": [
-			"publisher",
-			"pack"
-		]
+		"packCommand": ["publisher", "pack"]
 	},
 	"sideEffects": false
 }

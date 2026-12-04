@@ -33,7 +33,7 @@
 	},
 	"devDependencies": {
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3"
+		"@types/node": "^26.6.11"
 	},
 	"publishConfig": {
 		"packCommand": ["publisher", "pack"]

@@ -28,7 +28,7 @@
 	"devDependencies": {
 		"@internal/local-rig": "workspace:~",
 		"@types/debug": "^4.1.13",
-		"@types/node": "^26.6.3"
+		"@types/node": "^26.6.11"
 	},
 	"publishConfig": {
 		"packCommand": ["publisher", "pack"]

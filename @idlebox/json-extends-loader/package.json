@@ -29,7 +29,7 @@
 	},
 	"devDependencies": {
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3",
+		"@types/node": "^26.6.11",
 		"@types/object-path": "^0.11.4"
 	},
 	"publishConfig": {

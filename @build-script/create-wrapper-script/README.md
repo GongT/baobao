@@ -12,8 +12,8 @@ npx @build-script/create-wrapper-script -T /path/to/file.js /usr/local/bin/call-
 
 可选参数:
 
-* `--workspace=<path>`: 指定工作空间路径，默认使用绝对路径。
-* `-T`: 目标一定是文件，不能是目录。
+- `--workspace=<path>`: 指定工作空间路径，默认使用绝对路径。
+- `-T`: 目标一定是文件，不能是目录。
 
 # 脚本使用
 

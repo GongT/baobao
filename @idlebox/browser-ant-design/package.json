@@ -17,20 +17,20 @@
 		"prepublishOnly": "internal-prepublish-deny"
 	},
 	"dependencies": {
-		"@ant-design/icons": "^6.3.2",
-		"@griffel/react": "^1.7.7",
+		"@ant-design/icons": "^6.3.4",
+		"@griffel/react": "^1.7.8",
 		"@idlebox/browser": "workspace:~",
 		"@idlebox/browser-react": "workspace:~",
 		"@idlebox/common": "workspace:~",
-		"antd": "^6.5.3",
-		"react-dropzone": "^20.0.0"
+		"antd": "^6.7.2",
+		"react-dropzone": "^20.2.1"
 	},
 	"devDependencies": {
-		"react": "^19.2.8",
+		"react": "^19.3.1",
 		"@build-script/codegen": "workspace:~",
 		"@internal/local-rig": "workspace:~",
-		"@types/react": "^19.2.18",
-		"@types/web": "^0.0.354"
+		"@types/react": "^19.3.3",
+		"@types/web": "^0.0.368"
 	},
 	"publishConfig": {
 		"packCommand": ["publisher", "pack"]

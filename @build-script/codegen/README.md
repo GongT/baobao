@@ -2,7 +2,6 @@
 
 根据搜索指定目录中的所有 `.generator.ts` 结尾的文件，调用其中的 `generate` 函数，将结果写入 `.generated.ts`。
 
-
 ### TODOs
 
 -  [ ] watch时增加删除生成器
@@ -14,6 +13,7 @@ codegen ./root1 ./root2 ... ./rootN [--watch] [--debug]
 ```
 
 ### 生成器写法
+
 ```ts
 import type { GenerateContext, ILogger } from '@build-script/codegen';
 
@@ -49,8 +49,8 @@ export default new Generator();
 import type { GenerateContext } from '@build-script/codegen';
 
 export async function generate(builder: GenerateContext) {
-	const someOtherFile1 = builder.file("base-name-of-file.tsx"); // 生成的文件名为 base-name-of-file.generated.tsx
-	someOtherFile1.append("export function foo() { return <div />; }");
+	const someOtherFile1 = builder.file('base-name-of-file.tsx'); // 生成的文件名为 base-name-of-file.generated.tsx
+	someOtherFile1.append('export function foo() { return <div />; }');
 
 	return 'console.log("Hello, world!");';
 }

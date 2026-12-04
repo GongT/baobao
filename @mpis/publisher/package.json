@@ -20,13 +20,13 @@
 		"@idlebox/cli": "workspace:~",
 		"@idlebox/common": "workspace:~",
 		"@idlebox/node": "workspace:~",
-		"execa": "^10.0.1",
-		"tar": "^7.5.22"
+		"execa": "^10.2.1",
+		"tar": "^8.1.2"
 	},
 	"devDependencies": {
 		"@build-script/codegen": "workspace:~",
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3"
+		"@types/node": "^26.6.11"
 	},
 	"exports": {
 		"./package.json": "./package.json"

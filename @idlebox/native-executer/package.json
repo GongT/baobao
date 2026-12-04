@@ -37,16 +37,16 @@
 		"test": "DEBUG=executer* node --enable-source-maps --import=./lib.devel/register-if-not.js test/index.ts"
 	},
 	"dependencies": {
-		"@swc/nodejs-support-wasm": "~1.16.2",
+		"@swc/nodejs-support-wasm": "^1.16.22",
 		"debug": "^4.4.3",
-		"execa": "^10.0.1",
+		"execa": "^10.2.1",
 		"import-meta-resolve": "^4.2.0"
 	},
 	"devDependencies": {
 		"@internal/local-rig": "workspace:~",
 		"@mpis/esbuild": "workspace:~",
-		"@types/node": "^26.6.3",
-		"esbuild": "^0.28.1",
+		"@types/node": "^26.6.11",
+		"esbuild": "^0.28.2",
 		"typescript": "^7.0.2"
 	},
 	"publishConfig": {

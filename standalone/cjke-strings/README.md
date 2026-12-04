@@ -60,7 +60,6 @@
 
 返回值: **LimitResult** 和 `limitWidth` 相同，且其中的 `width` 始终等于输入的 `width`
 
-
 ### function stringWidth(str: string): number
 
 计算字符串的显示宽度

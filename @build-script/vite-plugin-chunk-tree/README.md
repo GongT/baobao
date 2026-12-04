@@ -9,28 +9,24 @@
 更多参数参考代码: [src/index.ts](./src/index.ts)
 
 ```ts
-import { splitVendorPlugin } from "@build-script/vite-plugin-chunk-tree";
+import { splitVendorPlugin } from '@build-script/vite-plugin-chunk-tree';
 
 export default defineConfig(async (config) => {
-
 	return {
 		plugins: [
 			splitVendorPlugin({
 				internalChunk: '_lib',
-				
+
 				chunks: [
-					{ name: "react", packages: ["react", "react-dom", "react-router"] },
-					{ name: "antd", packages: ["antd", "@ant-design/icons"] },
-					{ name: "lodash", packages: ["lodash", "lodash-es"] },
-				]
+					{ name: 'react', packages: ['react', 'react-dom', 'react-router'] },
+					{ name: 'antd', packages: ['antd', '@ant-design/icons'] },
+					{ name: 'lodash', packages: ['lodash', 'lodash-es'] },
+				],
 			}),
 		],
-	}
+	};
 });
 ```
-
-
-
 
 ### rollup 也可以用
 

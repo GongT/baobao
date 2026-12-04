@@ -49,4 +49,5 @@
 		},
 	],
 	"json.schemaDownload.enable": true,
+	"js/ts.tsdk.path": "node_modules/typescript",
 }

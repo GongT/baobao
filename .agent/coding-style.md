@@ -2,12 +2,10 @@
 
 This is a guide for coding style.
 
-
 **Language specific:**
 
 - [typescript and javascript](./languages/typescript.md)
 - [python](./languages/python.md)
-
 
 **Config files:**
 
@@ -59,8 +57,8 @@ prevent anonymous log, always have a searchable tag, for example:
 
 ```typescript
 console.error(e); // bad: no tag
-console.log("data: %s", data); // bad: tag is too generic, hard to search
-console.log("[myFunction] argument is:", data); // good
+console.log('data: %s', data); // bad: tag is too generic, hard to search
+console.log('[myFunction] argument is:', data); // good
 console.trace(data); // good: the engine provides enough information, no need for extra tagging
 ```
 
@@ -76,10 +74,10 @@ every package can have one or more tool file, they can be larger than normal, bu
 
 follow rules in examples:
 
-
 #### Bad comments:
 
 **explaining what the code does, even it's non-obvious**
+
 ```python
 a = 1 + 1 # add one by one
 do_some_thing() # this function make a new file at the current directory
@@ -88,6 +86,7 @@ do_some_thing() # this function make a new file at the current directory
 #### Good comments:
 
 **explain non-obvious things**
+
 ```bash
 for I in *.log ; do
 	# Note: dotglob is enabled in the entrypoint
@@ -95,6 +94,7 @@ done
 ```
 
 **log instead of comment**
+
 ```typescript
 // not good enough:
 if (...) {
@@ -110,6 +110,7 @@ if (...) {
 ```
 
 **see also**
+
 ```typescript
 function copiedFunction() {
 	// https://stackoverflow.com/questions/12345678
@@ -120,6 +121,7 @@ function monkeyPatch() {
 ```
 
 **naming a type**
+
 ```typescript
-const userMapping: Record</*uid:*/string, Record</*gid:*/string, /*user_name:*/string>> = {};
+const userMapping: Record</*uid:*/ string, Record</*gid:*/ string, /*user_name:*/ string>> = {};
 ```

@@ -8,14 +8,13 @@
 
 Path中添加`当前包`和`rig包`的`node_modules/.bin`目录
 
-
 ### 配置: 创建文件`config/commands.json`，内容如下：
 
 ```jsonc
 {
 	/**
 	 * 示例文件
-	 * 
+	 *
 	 * 文件里可以写注释
 	 */
 	"$schema": "../node_modules/@mpis/run/commands.schema.json",
@@ -41,7 +40,7 @@ Path中添加`当前包`和`rig包`的`node_modules/.bin`目录
 			"title": "typescript",
 			"command": ["mpis-tsc", "-p", "src"],
 			// 可选，当调用watch时默认添加 -w 可以换成其他参数代替 -w
-			"watch": ["--watch" ]
+			"watch": ["--watch"]
 		},
 		{
 			"title": "esbuild",
@@ -60,27 +59,24 @@ Path中添加`当前包`和`rig包`的`node_modules/.bin`目录
 				"--error=Failed to .*",
 				"--",
 				"some-other-command",
-				"--some-arg=some-value",
+				"--some-arg=some-value"
 			]
-		},
+		}
 	],
 	"commands": {
-		  // 可以在此处定义一些常用的命令，供其他命令引用
+		// 可以在此处定义一些常用的命令，供其他命令引用
 		"some-common-command": {
 			"title": "common command",
 			"command": ["some-command", "--arg=value"]
 		}
 	},
-	"clean": [
-		"dist",
-		"lib",
-	]
+	"clean": ["dist", "lib"]
 }
 ```
 
 ### 运行
 
-* 此处的`run`就是本包安装的bin文件名，如果有冲突，也可以用`mpis-run`代替
+- 此处的`run`就是本包安装的bin文件名，如果有冲突，也可以用`mpis-run`代替
 
 ```bash
 pnpm exec run build
@@ -97,6 +93,6 @@ pnpm exec run clean
 		"build": "mpis-run build",
 		"watch": "mpis-run watch",
 		"clean": "mpis-run clean"
-	},
+	}
 }
 ```

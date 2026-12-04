@@ -25,12 +25,12 @@
 	"dependencies": {
 		"@idlebox/errors": "workspace:~",
 		"comment-json": "^5.0.0",
-		"prettier": "^3.9.6"
+		"prettier": "^3.10.2"
 	},
 	"devDependencies": {
 		"@idlebox/json-edit-biome": "workspace:~",
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3",
+		"@types/node": "^26.6.11",
 		"vite-node": "^6.0.0"
 	},
 	"peerDependencies": {

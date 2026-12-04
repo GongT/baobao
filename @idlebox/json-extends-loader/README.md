@@ -4,7 +4,7 @@
 
 ```json
 {
-	"extends": "...",
+	"extends": "..."
 	// ...
 }
 ```
@@ -36,7 +36,6 @@ const config = loadInheritedJson('src/tsconfig.json', { cwd: __dirname });
 使用[comment-json](https://www.npmjs.com/package/comment-json)读取并解析json文件。
 
 这是readJsonFile选项的默认值。
-
 
 #### createDynamicReader(processor: IProcess): IJsonLoader
 

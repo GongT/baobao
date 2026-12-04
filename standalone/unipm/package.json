@@ -22,13 +22,13 @@
 		"@idlebox/common": "workspace:~",
 		"@idlebox/json-edit": "workspace:~",
 		"@idlebox/node": "workspace:~",
-		"execa": "^10.0.1",
+		"execa": "^10.2.1",
 		"json5": "^2.2.3",
-		"pacote": "^22.0.0"
+		"pacote": "^22.0.2"
 	},
 	"devDependencies": {
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.3",
+		"@types/node": "^26.6.11",
 		"@types/pacote": "^11.1.8"
 	},
 	"publishConfig": {

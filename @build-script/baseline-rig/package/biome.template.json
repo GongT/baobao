@@ -156,14 +156,7 @@
 			}
 		},
 		{
-			"includes": [
-				"**/tsconfig.json",
-				"**/tsconfig.*.json",
-				"**/.vscode/*.json",
-				"**/*.jsonc",
-				"**/config/*.json",
-				"!**/config/rig.json"
-			],
+			"includes": ["**/tsconfig.json", "**/tsconfig.*.json", "**/.vscode/*.json", "**/*.jsonc", "**/config/*.json", "!**/config/rig.json"],
 			"json": {
 				"formatter": {
 					"trailingCommas": "all"
