@@ -23,6 +23,8 @@ publicHoistPattern:
   - "@biomejs/biome"
   - "source-map-support"
   - "@idlebox/native-executer"
+  - vitest
+  - vite
 hoistWorkspacePackages: false
 ignoreWorkspaceCycles: true
 

@@ -1,4 +1,4 @@
-import type { IArgsReaderApi, ISubArgsReaderApi } from '@idlebox/args';
+import { ArgumentError, type IArgsReaderApi, type ISubArgsReaderApi } from '@idlebox/args';
 import { argv } from '@idlebox/args/default';
 import { CliApplicationHelp, type CommandDefine, type IArgDefineMap, type ICommandDefine, type ICommandDefineWithCommand } from '@idlebox/cli-help-builder';
 import {
@@ -147,6 +147,14 @@ export function makeApplication({ name: binName, description, logPrefix }: IAppB
 
 	let commons: IArgDefineMap | undefined;
 	let commands: readonly ICommandDefineWithCommand[];
+	function require_command(commandName: string) {
+		const cmd = commands.find((cmd) => cmd.command === commandName);
+		if (!cmd) {
+			throw new SoftwareDefectError(`此时command不应为空: ${commandName}`);
+		}
+		return cmd;
+	}
+
 	const initializeCallbacks: Array<InitFunc> = [];
 	async function initializeIfNeeded(command?: ISubArgsReaderApi) {
 		const list = initializeCallbacks.slice();
@@ -244,7 +252,7 @@ export function makeApplication({ name: binName, description, logPrefix }: IAppB
 			const entryFile = new URL(imports[commandName], callSites[1].scriptName).toString();
 
 			if (commons) consumeArguments(commons);
-			consumeCommandArguments(commands.find((cmd) => cmd.command === commandName));
+			consumeCommandArguments(require_command(commandName));
 
 			await initializeIfNeeded(subcmd);
 			await execMain(entryFile, subcmd);
@@ -292,7 +300,7 @@ export function makeApplication({ name: binName, description, logPrefix }: IAppB
 			const commandName = subcmd.value;
 
 			if (commons) consumeArguments(commons);
-			consumeCommandArguments(commands.find((cmd) => cmd.command === commandName));
+			consumeCommandArguments(require_command(commandName));
 
 			await initializeIfNeeded(subcmd);
 			await execMain(importMap[commandName], subcmd);
@@ -353,16 +361,12 @@ function consumeArguments(defines: IArgDefineMap) {
 	}
 }
 
-function consumeCommandArguments(command?: Pick<ICommandDefine, 'args' | 'commonArgs' | 'positional'>) {
-	if (!command) {
-		throw new UsageError(`program defect: command must not empty not`);
-	}
-
+function consumeCommandArguments(command: Pick<ICommandDefine, 'args' | 'commonArgs' | 'positional'>) {
 	if (command.args) consumeArguments(command.args);
 	if (command.commonArgs) consumeArguments(command.commonArgs);
 	if (!command.positional) {
 		if (argv.unused().length > 0) {
-			throw new UsageError(`unexpected arguments: ${argv.unused().join(', ')}`);
+			throw new ArgumentError.Redundant(argv.getToken(argv.unused()[0]));
 		}
 	}
 }

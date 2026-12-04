@@ -1,9 +1,10 @@
-import type { InspectOptions, InspectContext, inspect as node_inspect } from 'node:util';
-import { ParamKind, type TokenKind } from '../constants.js';
+import { SoftwareDefectError } from '@idlebox/errors';
+import type { InspectContext, InspectOptions, inspect as node_inspect } from 'node:util';
+import { ParamKind, TokenKind } from '../constants.js';
 import { customInspectSymbol, wrapStyle } from '../tools/color.js';
 import { normalizeParameterDescription, normalizeParameterDescriptionFlag, normalizeParameterDescriptionRange } from '../tools/param-desc.js';
 import { tokenize } from '../tools/tokenize.js';
-import type { IArgsReaderApi, IArgumentList, ISubArgsReaderApi, IParamDefineFlag } from '../types.js';
+import type { IArgsReaderApi, IArgumentList, IParamDefineFlag, ISubArgsReaderApi } from '../types.js';
 import { Unexpected, UnexpectedCommand } from './errors.js';
 import { isDoubleDash, isValue, matchFlagByFlags, matchOptionByFlags } from './match.js';
 import { ParameterHolder } from './parameter.holder.js';
@@ -30,7 +31,13 @@ class ArgumentsInspectHolder extends Array<TToken> {
 }
 
 export class ApplicationArguments implements IArgsReaderApi {
+	/**
+	 * 形参列表
+	 */
 	public readonly parameters = new ParameterHolder();
+	/**
+	 * 实参列表
+	 */
 	public readonly arguments: ArgumentsInspectHolder;
 
 	public readonly raw: IArgumentList;
@@ -46,7 +53,7 @@ export class ApplicationArguments implements IArgsReaderApi {
 	single(name: IParamDefineFlag): string | undefined {
 		const result = this.match_values(name);
 		if (result.length > 1) {
-			throw new Unexpected(result[1], `expected single value.`);
+			throw new Unexpected(result[1], `应当只包含一个值`);
 		}
 		return result[0]?.value;
 	}
@@ -181,6 +188,31 @@ export class ApplicationArguments implements IArgsReaderApi {
 		return unused;
 	}
 
+	getToken(value: string, required?: true): TToken;
+	getToken(value: string, required: false): TToken | undefined;
+	getToken(value: string, required = true): TToken | undefined {
+		let token = this.arguments.find((token) => {
+			if (token.kind === TokenKind.DoubleDash) return false;
+			if (token.kind !== TokenKind.Value) {
+				if (token.flag() === value) return true;
+			}
+			if (token.kind !== TokenKind.Flag) {
+				if (token.value === value) return true;
+			}
+			return false;
+		});
+
+		if (!token) {
+			token = this.parameters.find(value)?.tokens[0];
+		}
+		if (!token && required) {
+			console.log(this.arguments);
+			console.log(this.parameters);
+			throw new SoftwareDefectError(`未找到参数: ${value}`);
+		}
+		return token;
+	}
+
 	command<T extends string>(commands: readonly T[]): ISubArgsReaderApi<T> | undefined {
 		const desc = normalizeParameterDescription({ commands, level: 1 });
 		const parameter = this.parameters.singleton(desc);
@@ -207,20 +239,6 @@ export class ApplicationArguments implements IArgsReaderApi {
 		parameter.bindArgType(ParamKind.sub_command, [first_available]);
 		return new CommandArguments(this, base + 1, parameter);
 	}
-
-	// throwUnexpectedArgument(value: string, message?: string): never {
-	// 	const token = this.arguments.find((token) => {
-	// 		const tk = token.valueOf();
-	// 		if (tk.kind === TokenKind.Value) {
-	// 			return tk.value === value;
-	// 		}
-	// 		return false;
-	// 	});
-	// 	if (!token) {
-	// 		throw new Error(`token not found for value: ${value}`);
-	// 	}
-	// 	throw new UnexpectedArgument(token, message ?? `unexpected argument: ${value}`);
-	// }
 
 	private __inspecting = false;
 	[customInspectSymbol](depth: number, options: InspectContext, inspect: typeof node_inspect) {

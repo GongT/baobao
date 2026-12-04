@@ -36,13 +36,13 @@ Usage:
 <summary><h2>detect-package-change - 检测包是否改变</h2></summary>
 
 -   `--bump`: 不要输出，而是：如果发现有修改，则自动更新package.json（当前仅支持将version的PATCH位+1）
--   `--json`: 输出json（当检测到stdout不是终端时，默认为json输出）
+-   `--output=json`: 输出json（当检测到stdout不是终端时，默认为json输出）
 
 此工具要求PATH中存在`git`
 
 输出结果示例:
 
--   `--json`模式: `{ changedFiles: [......], changed: true }`
+-   `--output=json`模式: `{ changedFiles: [......], changed: true }`
 -   默认模式: `changed no.` / `changed yes.`
 
 只要运行过程没有错误，程序就返回0，无论是否发现修改。

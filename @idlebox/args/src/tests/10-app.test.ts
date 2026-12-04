@@ -81,4 +81,21 @@ describe('basic usage', () => {
 			expect(reader.flag('--flag')).to.equal(1);
 		});
 	});
+
+	suite_steps(['--opt1', 'value1', '--opt2=value2', '--flag'], (it) => {
+		it('can find flag', (reader) => {
+			reader.flag(['--flag']);
+			expect(reader.getToken('--flag')?.index).to.equal(3);
+		});
+		it('can find opt1', (reader) => {
+			reader.single(['--opt1']);
+			expect(reader.getToken('--opt1')?.index).to.equal(0);
+			expect(reader.getToken('value1')?.index).to.equal(1);
+		});
+		it('can find opt2', (reader) => {
+			reader.single(['--opt2']);
+			expect(reader.getToken('--opt2')?.index).to.equal(2);
+			expect(reader.getToken('value2')?.index).to.equal(2);
+		});
+	});
 });

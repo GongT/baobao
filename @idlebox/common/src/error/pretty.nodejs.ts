@@ -226,7 +226,7 @@ class Formatter {
 		}
 
 		const display = `${schema || ''}${rel}${row ? `:${row}` : ''}${col ? `:${col}` : ''}`;
-		console.log('>>> ', schema, file, '-->>', display);
+		// console.log('>>> ', schema, file, '-->>', display);
 		if (this.terminalDisabled || (schema && schema !== 'file:')) {
 			/**
 			 * 磁盘文件可能没有schema，也可能是file:，暂不确定还有没有别的

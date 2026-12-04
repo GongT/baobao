@@ -1,15 +1,21 @@
 import { ProgramError, UsageError } from '@idlebox/errors';
-import { ParamKind } from '../constants.js';
+import assert from 'node:assert/strict';
+import { kindName, ParamKind } from '../constants.js';
 import { customInspectSymbol, wrapStyle } from '../tools/color.js';
 import type { Parameter } from './parameter.js';
 import type { TToken } from './token.js';
 
-function matchPos(index: number, arg?: TToken, param?: Parameter) {
-	if (arg?.index === index) return true;
-	if (!param) return false;
+function matchPos(index: number, args: readonly TToken[]) {
+	for (const arg of args) {
+		if (arg?.index === index) return true;
+	}
 
-	for (const item of param.tokens) {
-		if (item.index === index) return true;
+	for (const arg of args) {
+		const param = arg?.getBinding?.();
+		if (!param) continue;
+		for (const item of param.tokens) {
+			if (item.index === index) return true;
+		}
 	}
 	return false;
 }
@@ -27,7 +33,7 @@ abstract class AbstractParameterError extends ProgramError {
 		skip = 1,
 	) {
 		// 此错误的message和stack都被重写，所以传给父Error的消息不可能通过正常手段输出出去。但调试器可以查到是正常的。
-		super('--you should not see this-- (except inside debugger)', { stack: false });
+		super('--你不应该看到这个-- (在调试器中除外)', { stack: false });
 
 		// 删除这两个是为了保证getter会被调用（Error构造函数似乎会写入这两个属性）
 		delete (this as any).message;
@@ -61,16 +67,25 @@ abstract class AbstractArgumentError extends UsageError {
 	private readonly _stackObject: StackTrace;
 
 	constructor(
-		public readonly token: TToken,
+		private readonly tokens: readonly TToken[],
 		skip = 1,
 	) {
-		super('--you should not see this--');
+		super('--你不应该看到这个--');
+
+		this.tokens = Array.isArray(tokens) ? tokens : [tokens];
+		for (const item of this.tokens) {
+			assert.ok(item.getParser());
+		}
 
 		this._stackObject = new StackTrace(undefined, 1 + skip);
 
 		// 由于Error的构造函数会写入stack和message属性，所以这里删除它们以确保getter会被调用
 		delete (this as any).stack;
 		delete (this as any).message;
+	}
+
+	public get token() {
+		return this.tokens[0];
 	}
 
 	/**
@@ -96,7 +111,7 @@ abstract class AbstractArgumentError extends UsageError {
 
 		let explainArgs = color ? '\x1B[0m' : '';
 		for (const [index, param] of this.parser.arguments.entries()) {
-			if (matchPos(index, this.token, this.token.getBinding())) {
+			if (matchPos(index, this.tokens)) {
 				explainArgs += wrapStyle(color, '38;5;9;4:3', param.toString(), '0');
 			} else {
 				explainArgs += wrapStyle(color, '3', param.toString(), '0');
@@ -120,7 +135,7 @@ export class Unexpected extends AbstractArgumentError {
 		private readonly extra: string,
 		skip = 1,
 	) {
-		super(token, 1 + skip);
+		super([token], 1 + skip);
 	}
 
 	protected override _getMessage() {
@@ -128,9 +143,71 @@ export class Unexpected extends AbstractArgumentError {
 	}
 }
 
+interface DetailedChoice {
+	readonly value: string;
+	readonly description: string;
+}
+
+type Choices = ReadonlyArray<string> | ReadonlyArray<DetailedChoice>;
+
+function formatChoice(choices: Choices): string {
+	if (typeof choices[0] === 'string') {
+		const c = choices as ReadonlyArray<string>;
+		if (c.length < 10) {
+			return ` ${c.join(', ')}`;
+		} else {
+			const list = [''];
+			for (const item of c) {
+				list.push(item);
+			}
+			return list.join('\n  - ');
+		}
+	} else {
+		const list = [''];
+		for (const item of choices as ReadonlyArray<DetailedChoice>) {
+			list.push(`${item.value.padEnd(30)}(${item.description})`);
+		}
+		return list.join('\n  - ');
+	}
+}
+
+/**
+ * --flag=value 值不在可选项中
+ */
+export class UnexpectedChoice extends Unexpected {
+	constructor(token: TToken, choices: Choices, skip = 1) {
+		super(token, `未知参数, 可选项:${formatChoice(choices)}`, skip + 1);
+	}
+}
+
+/**
+ * 子命令不在可选项中
+ */
 export class UnexpectedCommand extends Unexpected {
-	constructor(token: TToken, commands: readonly string[], skip = 1) {
-		super(token, `unexpected command, expected one of: ${commands.join(', ')}`, skip + 1);
+	constructor(token: TToken, commands: Choices, skip = 1) {
+		super(token, `未知子命令, 可选项:${formatChoice(commands)}`, skip + 1);
+	}
+}
+
+/**
+ * unused().length > 0
+ */
+export class Redundant extends Unexpected {
+	constructor(token: TToken, skip = 1) {
+		super(token, `多余参数`, skip + 1);
+	}
+}
+
+/**
+ * 多个参数之间存在冲突
+ */
+export class ConflictState extends AbstractArgumentError {
+	constructor(prev: TToken, curr: TToken, skip = 1) {
+		super([prev, curr], 1 + skip);
+	}
+
+	protected override _getMessage(): string {
+		return `参数冲突`;
 	}
 }
 
@@ -140,7 +217,7 @@ export class Uncontentious extends Unexpected {
 		curr: TToken,
 		skip = 1,
 	) {
-		super(curr, 'positional argument must continuous', 1 + skip);
+		super(curr, '位置参数必须连续', 1 + skip);
 	}
 }
 
@@ -165,17 +242,17 @@ export class Conflict extends AbstractParameterError {
 
 	protected override _getMessage(): string {
 		if (this.curr.kind !== ParamKind.unknown && this.parameter.kind !== this.curr.kind) {
-			return `conflicts usage: ${ParamKind[this.parameter.kind]} is used again as ${ParamKind[this.curr.kind]}`;
+			return `用法冲突: ${kindName(this.parameter.kind)} 被再次用作 ${kindName(this.curr.kind)}`;
 		} else {
-			return `conflicts usage: ${this.parameter._id} is used again as ${this.curr._id}`;
+			return `用法冲突: ${this.parameter._id} 被再次用作 ${this.curr._id}`;
 		}
 	}
 
 	protected override explain(): string {
 		const color = shouldWriteColor();
 
-		const f_stack = this.parameter.firstUsageStack?.getStack() ?? '***no stack info***';
-		return `${wrapStyle(color, '38;5;11', 'Previous usage:', '39;2')}\n${f_stack}\n--`;
+		const f_stack = this.parameter.firstUsageStack?.getStack() ?? '***没有堆栈信息***';
+		return `${wrapStyle(color, '38;5;11', '之前的用法:', '39;2')}\n${f_stack}\n--`;
 	}
 }
 

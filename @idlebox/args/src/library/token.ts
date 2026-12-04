@@ -111,7 +111,7 @@ abstract class BaseToken<T extends TokenKind = TokenKind> implements IShared {
 		if (token.kind === TokenKind.DoubleDash) {
 			return wrapStyle(colors, '38;5;14;2', `<!-- double dash -->`, '0');
 		}
-		return wrapStyle(colors, '38;5;9', 'unknown', '0');
+		return wrapStyle(colors, '38;5;9', '<?unknown?>', '0');
 	}
 }
 
@@ -180,6 +180,6 @@ export class DoubleDashToken extends BaseToken {
 	}
 
 	override bindTo() {
-		die(`about to binding double dash`);
+		die(`尝试绑定双横线`);
 	}
 }

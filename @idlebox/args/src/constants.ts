@@ -26,3 +26,16 @@ export enum ParamKind {
 	 */
 	sub_command = 4,
 }
+
+const trans = {
+	[ParamKind.unknown]: '未知参数类型',
+	[ParamKind.positional]: '位置参数',
+	[ParamKind.flag]: '标志参数',
+	[ParamKind.option]: '选项参数',
+	[ParamKind.sub_command]: '子命令',
+};
+
+/** @internal */
+export function kindName(kind: ParamKind) {
+	return trans[kind] ?? '未知类型';
+}

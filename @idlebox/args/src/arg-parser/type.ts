@@ -1,4 +1,5 @@
-import type { ISubArgsReaderApi, IParamDefineFlag } from '../types.js';
+import type { TToken } from '../library/token.js';
+import type { IParamDefineFlag, ISubArgsReaderApi } from '../types.js';
 
 export interface IArgsReaderApiBase {
 	/**
@@ -40,4 +41,10 @@ export interface IArgsReaderApiBase {
 	 * 创建子命令分析器
 	 */
 	command<T extends string>(commands: readonly T[]): ISubArgsReaderApi<T> | undefined;
+
+	/**
+	 * 获取值为value的token，字符串匹配，多个一样时返回第一个
+	 */
+	getToken(value: string, required?: true): TToken;
+	getToken(value: string, required: false): TToken | undefined;
 }

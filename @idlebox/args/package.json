@@ -31,7 +31,8 @@
 	},
 	"devDependencies": {
 		"@internal/local-rig": "workspace:~",
-		"@types/node": "^26.6.11"
+		"@types/node": "^26.6.11",
+		"vite": "~8.4.1"
 	},
 	"publishConfig": {
 		"packCommand": ["publisher", "pack"]

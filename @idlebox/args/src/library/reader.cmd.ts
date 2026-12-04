@@ -1,12 +1,13 @@
+import { SoftwareDefectError } from '@idlebox/errors';
 import type { InspectContext, inspect as node_inspect } from 'node:util';
 import { ParamKind } from '../constants.js';
 import { customInspectSymbol, wrapStyle } from '../tools/color.js';
 import { normalizeParameterDescription } from '../tools/param-desc.js';
-import type { ISubArgsReaderApi, IParamDefineCommand, IParamDefineFlag } from '../types.js';
+import type { IParamDefineCommand, IParamDefineFlag, ISubArgsReaderApi } from '../types.js';
 import { UnexpectedCommand } from './errors.js';
 import type { Parameter } from './parameter.js';
 import type { ApplicationArguments } from './reader.app.js';
-import type { ValueToken } from './token.js';
+import type { TToken, ValueToken } from './token.js';
 
 export class CommandArguments<T extends string = string> implements ISubArgsReaderApi {
 	public readonly value: T;
@@ -66,6 +67,20 @@ export class CommandArguments<T extends string = string> implements ISubArgsRead
 		const base = args.indexOf(first_available);
 		parameter.bindArgType(ParamKind.sub_command, [first_available]);
 		return new CommandArguments(this.parent, this.positional_base_index + base + 1, parameter);
+	}
+
+	getToken(value: string, required?: true): TToken;
+	getToken(value: string, required: false): TToken | undefined;
+	getToken(value: string, required = true): TToken | undefined {
+		let token = this.parent.arguments.find((token) => {
+			return token.toString() === value;
+		});
+
+		if (!token) {
+			token = this.parent.parameters.find(value)?.tokens[0];
+		}
+		if (!token && required) throw new SoftwareDefectError(`未找到参数: ${value}`);
+		return token;
 	}
 
 	[customInspectSymbol](depth: number, inspectOptions: InspectContext, inspect: typeof node_inspect) {

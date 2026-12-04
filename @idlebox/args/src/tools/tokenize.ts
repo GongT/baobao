@@ -46,7 +46,7 @@ export function tokenize(inputs: IArgumentList, parser?: ApplicationArguments): 
 		if (match?.groups) {
 			if (!match.groups.long_flag === !match.groups.short_flag) {
 				// 由于正则匹配逻辑，这是不可能的
-				throw new TypeError(`invalid program logic: ${param}`);
+				throw new TypeError(`程序逻辑无效: ${param}`);
 			}
 
 			const value: string | undefined = match.groups.value;
@@ -58,7 +58,7 @@ export function tokenize(inputs: IArgumentList, parser?: ApplicationArguments): 
 				flag = match.groups.short_flag;
 				assert(
 					flag.length === 1,
-					`short flag must be a single character: ${flag}\noriginal: ${inputs.join(' ')}\nparams:\n  * ${params.join('\n  * ')}\nextras:\n  * ${extras.join('\n  * ')}`,
+					`短标志必须是单个字符: ${flag}\n原始参数: ${inputs.join(' ')}\n参数:\n  * ${params.join('\n  * ')}\n额外参数:\n  * ${extras.join('\n  * ')}`,
 				);
 			} else {
 				flag = match.groups.long_flag;

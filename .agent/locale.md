@@ -29,7 +29,7 @@
     }
     ```
 
-- Only use end-of-line punctuation (periods, dot, etc.) in plain text (e.g., markdown). Do not use end-of-line punctuation in code files, including log messages, error messages.
+- Only use end-of-line punctuation (periods, dot, etc.) in plain text (e.g., markdown). Do not use them in code files, including log messages, error messages.
 
 - For colons ":", parentheses "()", semicolons ";", question marks "?", exclamation marks "!", and single quotes "'", always use English punctuation.
 

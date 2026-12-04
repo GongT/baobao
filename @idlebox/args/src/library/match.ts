@@ -8,6 +8,7 @@ type MatchedFlagWithoutValue = FlagToken;
 
 /**
  * 判断实参是否等于 “--”
+ * 注意不是 --args 之类的，严格等于 "--"，用于标记选项结束
  */
 export function isDoubleDash(token: TToken): token is DoubleDashToken {
 	return token && token.kind === TokenKind.DoubleDash;
@@ -59,10 +60,10 @@ export function matchOptionByFlags(tokens: readonly TToken[], flag: IParamDescFl
 		} else {
 			const next = tokens[tokens.indexOf(token) + 1];
 			if (!next) {
-				throw new Unexpected(token, `unexpected ending, should have value`);
+				throw new Unexpected(token, `参数结尾异常，应当包含值`);
 			}
 			if (!isValue(next)) {
-				throw new Unexpected(next, `unexpected flag, should have value`);
+				throw new Unexpected(next, `参数异常，应当包含值`);
 			}
 
 			matchedFlags.push({ flag: token, value: next });
@@ -80,7 +81,7 @@ export function matchFlagByFlags(tokens: readonly TToken[], flag: IParamDescFlag
 		if (!isMatchFlag(token, flag)) continue;
 
 		if (hasValue(token)) {
-			throw new Unexpected(token, `unexpected option, flag can not have value`);
+			throw new Unexpected(token, `参数异常，标志不能包含值`);
 		} else {
 			matchedFlags.push(token);
 		}

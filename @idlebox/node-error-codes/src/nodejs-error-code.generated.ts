@@ -311,9 +311,14 @@ export enum NodeErrorCode {
 	ERR_CRYPTO_INVALID_STATE = 'ERR_CRYPTO_INVALID_STATE',
 	/**
 	 * <p>An invalid authentication tag length was provided.</p>
-	 * <p><a id="ERR_CRYPTO_JOB_INIT_FAILED"></a></p>
+	 * <p><a id="ERR_CRYPTO_INVALID_X509_CERTIFICATE"></a></p>
 	 */
 	ERR_CRYPTO_INVALID_TAG_LENGTH = 'ERR_CRYPTO_INVALID_TAG_LENGTH',
+	/**
+	 * <p>An X.509 certificate field could not be inspected.</p>
+	 * <p><a id="ERR_CRYPTO_JOB_INIT_FAILED"></a></p>
+	 */
+	ERR_CRYPTO_INVALID_X509_CERTIFICATE = 'ERR_CRYPTO_INVALID_X509_CERTIFICATE',
 	/**
 	 * <p>Initialization of an asynchronous crypto operation failed.</p>
 	 * <p><a id="ERR_CRYPTO_JWK_UNSUPPORTED_CURVE"></a></p>
@@ -1604,9 +1609,19 @@ export enum NodeErrorCode {
 	/**
 	 * <p>An attempt was made to <code>require()</code> an <a href="esm.html">ES Module</a> while another <code>import()</code> call
 	 * was already in progress to load it asynchronously.</p>
-	 * <p><a id="ERR_SCRIPT_EXECUTION_INTERRUPTED"></a></p>
+	 * <p><a id="ERR_RX_MEMORY_NOT_SUPPORTED"></a></p>
 	 */
 	ERR_REQUIRE_ESM_RACE_CONDITION = 'ERR_REQUIRE_ESM_RACE_CONDITION',
+	/**
+	 * <p>A feature requiring runtime allocation of executable memory was used in an
+	 * environment where that capability is unavailable. This includes creating an
+	 * otherwise eligible FFI Fast API function, or allocating an FFI callback when
+	 * libffi cannot provide a closure and executable memory is unavailable.</p>
+	 * <p>Node.js does not guarantee a non-generated-code fallback for these operations.
+	 * This error can be caught without terminating the process.</p>
+	 * <p><a id="ERR_SCRIPT_EXECUTION_INTERRUPTED"></a></p>
+	 */
+	ERR_RX_MEMORY_NOT_SUPPORTED = 'ERR_RX_MEMORY_NOT_SUPPORTED',
 	/**
 	 * <p>Script execution was interrupted by <code>SIGINT</code> (For
 	 * example, <kbd>Ctrl</kbd>+<kbd>C</kbd> was pressed.)</p>
@@ -2163,6 +2178,10 @@ export enum NodeErrorCode {
 	 * <p>A feature requiring WebAssembly was used, but WebAssembly is not supported or
 	 * has been disabled in the current environment (for example, when running with
 	 * <code>--jitless</code>).</p>
+	 * <p>TypeScript parsing and WebAssembly module imports, including source phase
+	 * imports, report this error when WebAssembly is unavailable. Node.js does not
+	 * provide an alternative implementation for these operations. This error can be
+	 * caught without terminating the process.</p>
 	 * <p><a id="ERR_WEBASSEMBLY_RESPONSE"></a></p>
 	 */
 	ERR_WEBASSEMBLY_NOT_SUPPORTED = 'ERR_WEBASSEMBLY_NOT_SUPPORTED',

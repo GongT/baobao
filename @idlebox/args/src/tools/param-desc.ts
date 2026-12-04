@@ -30,14 +30,14 @@ function isCommandDefine(definition: IParameterDefinition): definition is IParam
 export function normalizeParameterDescriptionRange(definition: IParameterDefinition): IParamDescRange {
 	const r = normalizeParameterDescription(definition);
 	if (!isRange(r)) {
-		throw new TypeError(`expected range, but got: ${r.id}`);
+		throw new TypeError(`应当是范围，但实际得到: ${r.id}`);
 	}
 	return r;
 }
 export function normalizeParameterDescriptionFlag(definition: IParameterDefinition): IParamDescFlag {
 	const r = normalizeParameterDescription(definition);
 	if (!isFlags(r)) {
-		throw new TypeError(`expected flags, but got: ${r.id}`);
+		throw new TypeError(`应当是标志，但实际得到: ${r.id}`);
 	}
 	return r;
 }
@@ -49,7 +49,7 @@ export function normalizeParameterDescription(definition: IParameterDefinition):
 export function normalizeParameterDescription(definition: IParameterDefinition): IParamDesc {
 	if (isCommandDefine(definition)) {
 		if (definition.commands.length === 0 || definition.level < 1) {
-			throw new TypeError(`command definition must have at least one command and level must be >= 1`);
+			throw new TypeError(`命令定义至少需要一个命令且层级必须大于或等于 1`);
 		}
 		return {
 			cmd: definition.commands,
@@ -59,7 +59,7 @@ export function normalizeParameterDescription(definition: IParameterDefinition):
 	}
 
 	if (!definition.length) {
-		throw new TypeError('parameter definition must not be empty');
+		throw new TypeError('参数定义不能为空');
 	}
 	if (typeof definition === 'string') {
 		test(definition);
@@ -67,7 +67,7 @@ export function normalizeParameterDescription(definition: IParameterDefinition):
 	} else if (isNumberArray(definition)) {
 		const [from, count] = definition;
 		if (from < 0) {
-			throw new TypeError(`range start must not be negative: ${from}`);
+			throw new TypeError(`范围起点不能为负数: ${from}`);
 		}
 		const to = from + (count ?? Infinity);
 		return { from, to, id: `range<${from}:${Number.isFinite(to) ? to : '∞'}>` } satisfies IParamDescRange;
@@ -84,22 +84,22 @@ export function normalizeParameterDescription(definition: IParameterDefinition):
 }
 function test(flag: string) {
 	if (flag[0] !== '-') {
-		throw new TypeError(`flag name must start with '-': ${flag}`);
+		throw new TypeError(`标志名称必须以 '-' 开头: ${flag}`);
 	}
 	if (flag[1] === '-') {
 		if (flag.length < 3) {
-			throw new TypeError(`long flag name must not empty: ${flag}`);
+			throw new TypeError(`长标志名称不能为空: ${flag}`);
 		}
 		if (flag.includes('=')) {
-			throw new TypeError(`flag name must not have =: ${flag}`);
+			throw new TypeError(`标志名称不能包含 =: ${flag}`);
 		}
 	} else if (flag.length !== 2) {
-		throw new TypeError(`short flag must be two characters: ${flag}`);
+		throw new TypeError(`短标志必须是两个字符: ${flag}`);
 	}
 
 	const m = flagReg.exec(flag);
 	if (!m) {
-		throw new TypeError(`flag is invalid: ${flag}`);
+		throw new TypeError(`无效的标志: ${flag}`);
 	}
 	return flag;
 }

@@ -46,7 +46,7 @@ export class Parameter implements IParameter {
 
 	bindArgType(type: ParamKind, args: TToken[]) {
 		if (this._kind !== undefined && this._kind !== ParamKind.unknown && this._kind !== type) {
-			die(`parameter ${this._id} already has a kind: ${ParamKind[this._kind]}`);
+			die(`参数 ${this._id} 已经具有类型: ${ParamKind[this._kind]}`);
 		}
 
 		for (const token of args) {

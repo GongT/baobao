@@ -1,5 +1,5 @@
 import { createWorkspaceOrPackage } from '@build-script/monorepo-lib';
-import { argv, CommandDefine, logger } from '@idlebox/cli';
+import { app, ArgumentError, CommandDefine, logger, type IArgsReaderApi } from '@idlebox/cli';
 import { isLinux, isPathContains, UsageError } from '@idlebox/common';
 import { printLine } from '@idlebox/node';
 import { FsNodeType, unshareReadonlyFileSystem, type IFilesystemNode } from '@idlebox/unshare';
@@ -16,27 +16,30 @@ export class Command extends CommandDefine {
 	protected override readonly _help = '';
 	protected override readonly _arguments = {
 		'--bump': { usage: true, flag: true, description: '当发现更改时更新package.json，增加版本号0.0.1' },
-		'--json': { usage: true, flag: true, description: '输出JSON格式（不支持bump）' },
+		'--output -O': { usage: true, flag: false, description: '输出方式，可设为json' },
 		'--diff': { usage: true, flag: true, description: '输出文件差异对比' },
 		'--unshare': { flag: false, description: '[linux] 在虚拟环境中运行（不支持bump），传入一个目录，此目录自动overlay' },
 	};
 }
 
-export async function main() {
+export async function main(argv: IArgsReaderApi) {
 	process.env.pnpm_config_verify_deps_before_run = '';
 	process.env.COREPACK_ENABLE_STRICT = '0';
 
 	const unshareEnvKey = '10e25435-eae0-4c24-a3fd-ce5dee64b442';
 	let unshareFrom = argv.single(['--unshare']);
-	const quiet = argv.flag(['--quiet', '-q']) > 0;
 	const autoInc = argv.flag(['--bump']) > 0;
 	const showDiff = argv.flag(['--diff']) > 0;
-	const jsonOutput = argv.flag(['--json']) > 0 || !process.stdout.isTTY;
+	const output = argv.single(['--output', '-O']);
+	const jsonOutput = output === 'json' || !process.stdout.isTTY;
 
 	if (autoInc) {
-		if (jsonOutput) throw new UsageError(`--json和--bump不能同时使用`);
-		if (unshareFrom) throw new UsageError(`--unshare和--bump不能同时使用`);
-		if (showDiff) throw new UsageError(`--diff和--bump不能同时使用`);
+		if (jsonOutput) throw new ArgumentError.ConflictState(argv.getToken('--output'), argv.getToken('--bump'));
+		if (unshareFrom) throw new ArgumentError.ConflictState(argv.getToken('--unshare'), argv.getToken('--bump'));
+		if (showDiff) throw new ArgumentError.ConflictState(argv.getToken('--diff'), argv.getToken('--bump'));
+	}
+	if (output && output !== 'json') {
+		throw new ArgumentError.UnexpectedChoice(argv.getToken('--output'), ['json']);
 	}
 
 	const workspace = await createWorkspaceOrPackage();
@@ -122,7 +125,7 @@ export async function main() {
 			);
 		} else {
 			if (changedFiles.length === 0) {
-				if (!quiet) console.log('没有更改');
+				if (!app.silent) console.log('没有更改');
 				process.exitCode = 1;
 			} else {
 				if (diffFiles) {
@@ -140,7 +143,7 @@ export async function main() {
 					logger.log`list<${changedFiles}>`;
 					printLine();
 				}
-				if (!quiet) console.log('有更改');
+				if (!app.silent) console.log('有更改');
 				process.exitCode = 0;
 			}
 		}
