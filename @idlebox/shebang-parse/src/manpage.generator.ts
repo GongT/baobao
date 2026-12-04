@@ -1,25 +1,25 @@
 // import type { GenerateContext } from '@build-script/codegen';
 import { execa } from 'execa';
 
-const p = '/^DESCRIPTION/,/^[A-Z]/p';
 const argReg = /^\s*-{1,2}\S+.+/m;
 const argSingle = /(?:^|\s+)(-{1,2}[^\s[=,]+)/g;
 
 export async function generate() {
-	const manRaw = await execa`man env`.pipe(execa`col -bx`).pipe(execa`sed -n ${p}`);
+	const manRaw = await execa({ env: { LC_ALL: 'C' } })`env --help`;
 
 	const flags = [];
 	const values = [];
 	for (const line of manRaw.stdout.split('\n')) {
 		if (!argReg.test(line)) continue;
+		const optionPart = line.split(/\s{2,}/).slice(0, 2).join(' ');
 
 		// console.log('>"%s"<', line);
 		const names = [];
 		let hasValue = false;
-		for (const match of line.matchAll(argSingle)) {
+		for (const match of optionPart.matchAll(argSingle)) {
 			const arg = match[1];
 			const endIdx = match.index + match[0].length;
-			const next = line.slice(endIdx);
+			const next = optionPart.slice(endIdx);
 
 			if (next[0] === '=' || next.slice(0, 2) === '[=') {
 				hasValue = true;
@@ -35,12 +35,11 @@ export async function generate() {
 	}
 
 	if (!flags.length || !values.length) {
-		console.error('man 输出结果:');
-		const r = await execa({ reject: false, all: true, encoding: 'utf8' })`man env`;
+		console.error('env --help 输出结果:');
 		console.error('--------------------------------');
-		console.error(r.all);
+		console.error(manRaw.stdout);
 		console.error('--------------------------------');
-		throw new Error('在man page中无法找到任何flag或参数');
+		throw new Error('在 env --help 中无法找到任何flag或参数');
 	}
 
 	return `
