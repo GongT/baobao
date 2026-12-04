@@ -1,20 +1,20 @@
 // import type { GenerateContext } from '@build-script/codegen';
 import { execa } from 'execa';
-import assert from 'node:assert/strict';
 
-const p = '/^DESCRIPTION/,/^[A-Z]/p';
 const argReg = /^\s*-{1,2}\S+.+/m;
 const argSingle = /(?:^|\s+)(-{1,2}[^\s[=,]+)/g;
 
 export async function generate() {
-	const manRaw = await execa`man env`.pipe(execa`col -bx`).pipe(execa`sed -n ${p}`);
+	const help = await execa({
+		env: { LC_ALL: 'C', TERM: 'dumb' },
+		all: true,
+		encoding: 'utf8',
+	})`env --help`;
+	const text = help.all;
 
-	console.error(manRaw.stderr);
-	console.log(manRaw.stdout);
-
-	const flags = [];
-	const values = [];
-	for (const line of manRaw.stdout.split('\n')) {
+	const flags: Record<string, string> = {};
+	const values: Record<string, string> = {};
+	for (const line of text.split('\n')) {
 		if (!argReg.test(line)) continue;
 
 		// console.log('>"%s"<', line);
@@ -32,23 +32,41 @@ export async function generate() {
 			names.push(arg);
 		}
 		if (hasValue) {
-			values.push(...names);
+			for (const name of names) values[name] = line;
 		} else {
-			flags.push(...names);
+			for (const name of names) flags[name] = line;
 		}
 	}
 
-	assert.ok(flags.length > 0, '未找到任何flag参数');
-	assert.ok(values.length > 0, '未找到任何有值参数');
+	if (!Object.keys(flags).length || !Object.keys(values).length) {
+		console.error('man 输出结果:');
+		console.error('--------------------------------');
+		console.error(text);
+		console.error('--------------------------------');
+		throw new Error('在man page中无法找到任何flag或参数');
+	}
 
-	return `/**
+	return `
+/**
  * /usr/bin/env 的flag参数
  */
-export const envFlagArgs = ${JSON.stringify(flags, null, 4)} as const;
+export const envFlagArgs: ReadonlyArray<string> = [
+${print(flags)}
+];
 
 /**
  * /usr/bin/env 的有值参数
  */
-export const envValueArgs = ${JSON.stringify(values, null, 4)} as const;
-	`;
+export const envValueArgs: ReadonlyArray<string> = [
+${print(values)}
+];
+`;
+}
+
+function print(obj: Record<string, string>) {
+	return Object.entries(obj)
+		.map(([key, value]) => {
+			return `	'${key}', /* ${value} */`;
+		})
+		.join('\n');
 }
