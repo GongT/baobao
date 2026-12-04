@@ -1,111 +1,61 @@
-import type { IMyLogger } from '@idlebox/logger';
+import { loadTsConfigJsonFile, type IExtendParsedCommandLine } from '@idlebox/typescript-surface-analyzer';
 import { parse, stringify } from 'comment-json';
-import { normalize, resolve } from 'node:path';
-import type TypeScriptApi from 'typescript';
-
-export interface ILoadedConfigFile {
-	readonly command: TypeScriptApi.ParsedCommandLine;
-	readonly configFiles: readonly string[];
-}
+import { readFileSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
+import { API } from 'typescript/unstable/sync';
+import type { FileSystem } from 'typescript/unstable/fs';
 
 interface ILoadTsConfigJsonOptions {
 	exclude?: string[];
 	include?: string[];
 }
 
-export function loadTsConfigJson(ts: typeof TypeScriptApi, tsconfigJson: string, options: ILoadTsConfigJsonOptions = {}): ILoadedConfigFile {
-	const { exclude, include } = options;
+interface ITsConfigJson extends Record<string, unknown> {
+	exclude?: string[];
+	include?: string[];
+}
 
-	const readFiles: string[] = [];
-	function readFile(file: string, encoding?: string) {
-		readFiles.push(file);
-		const text = ts.sys.readFile(file, encoding);
-		if (!text) throw new Error(`failed read file: ${file}`);
-		const json = ts.parseConfigFileTextToJson(file, text);
-		if (json.error) {
-			return text;
-		}
-		if (Array.isArray(json.config?.exclude)) {
-			json.config.exclude = json.config.exclude.filter((l: string) => {
-				return !l.endsWith('.generated.ts');
-			});
-		}
-		return JSON.stringify(json.config);
-	}
+export function createTypescriptApi(tsconfigJson: string, options: ILoadTsConfigJsonOptions = {}) {
+	const configPath = resolve(tsconfigJson);
+	const configFiles = new Set<string>();
+	const hasOverrides = !!options.exclude?.length || !!options.include?.length;
 
-	const myFormatDiagnosticsHost: TypeScriptApi.FormatDiagnosticsHost = {
-		getCurrentDirectory: ts.sys.getCurrentDirectory,
-		getCanonicalFileName: normalize,
-		getNewLine(): string {
-			return ts.sys.newLine;
-		},
-	};
+	const fs: FileSystem = {
+		readFile(file) {
+			const path = resolve(file);
+			const filename = basename(path);
+			if (path !== configPath && !(filename.startsWith('tsconfig') && filename.endsWith('.json'))) {
+				return undefined;
+			}
 
-	const host: TypeScriptApi.ParseConfigFileHost = {
-		onUnRecoverableConfigFileDiagnostic(diagnostic: TypeScriptApi.Diagnostic) {
-			throw new Error(ts.formatDiagnostic(diagnostic, myFormatDiagnosticsHost).trim());
-		},
-		useCaseSensitiveFileNames: true,
-		readDirectory: ts.sys.readDirectory,
-		getCurrentDirectory: ts.sys.getCurrentDirectory,
-		fileExists: ts.sys.fileExists,
-		readFile: ts.sys.readFile,
-	};
+			configFiles.add(path);
+			if (!hasOverrides) {
+				return undefined;
+			}
 
-	let config_patched = true;
-	if (exclude?.length || include?.length) {
-		config_patched = false;
-		Object.assign(host, {
-			readFile(file: string, encoding?: string) {
-				let text = readFile(file, encoding);
-				if (file === tsconfigJson) {
-					const content: any = parse(text);
-					if (exclude?.length) {
-						if (!content.exclude) content.exclude = [];
-						content.exclude.push(...exclude);
-					}
-					if (include?.length) {
-						if (!content.include) content.include = [];
-						content.include.push(...include);
-					}
-					text = stringify(content, null, 2);
-					config_patched = true;
+			const config = parse(readFileSync(path, 'utf-8')) as ITsConfigJson;
+			if (Array.isArray(config.exclude)) {
+				config.exclude = config.exclude.filter((pattern) => !pattern.endsWith('.generated.ts'));
+			}
+			if (path === configPath) {
+				if (options.exclude?.length) {
+					config.exclude ??= [];
+					config.exclude.push(...options.exclude);
 				}
-				return text;
-			},
-		});
-	}
+				if (options.include?.length) {
+					config.include ??= [];
+					config.include.push(...options.include);
+				}
+			}
+			return stringify(config, null, 2);
+		},
+	};
 
-	const command = ts.getParsedCommandLineOfConfigFile(tsconfigJson, {}, host);
-
-	if (!command) {
-		throw new Error('fatal error, can not continue');
-	}
-
-	if (!config_patched) {
-		throw new Error(`tsconfig.json file "${tsconfigJson}" has not been patched with exclude/include options, please report issue.`);
-	}
-
-	if (!command.options.rootDir) {
-		command.options.rootDir = resolve(tsconfigJson, '..');
-	}
-
-	return { command, configFiles: readFiles };
+	const api = new API({ cwd: dirname(configPath), fs });
+	return { api, configFiles };
 }
 
-function interop(v: any) {
-	return v.default ?? v;
-}
-
-export async function getTypescript(_tsconfigFile: string, logger?: IMyLogger): Promise<typeof TypeScriptApi> {
-	// const require = createRequire(tsconfigFile);
-	// try {
-	// 	return require('typescript');
-	// } catch (e) {
-	// if (isModuleResolutionError(e)) {
-	logger?.error('typescript not found in target project, using bundled one.');
-	return interop(await import('typescript'));
-	// }
-	// 	throw e;
-	// }
+export function loadTsConfigJson(api: API, tsconfigJson: string, configFiles: ReadonlySet<string>) {
+	const command: IExtendParsedCommandLine = loadTsConfigJsonFile(tsconfigJson, api);
+	return { command, configFiles: [...configFiles] };
 }

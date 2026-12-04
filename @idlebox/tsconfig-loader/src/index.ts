@@ -1,21 +1,23 @@
 import { existsSync } from 'node:fs';
-import { dirname, normalize, resolve } from 'node:path';
-import type TypeScriptApi from 'typescript';
+import { dirname, resolve } from 'node:path';
+import type { API, CompilerOptions } from 'typescript/unstable/sync';
+import type { ConfigResponse } from 'typescript/unstable/proto';
 
-export interface IFilledOptions extends TypeScriptApi.CompilerOptions {
+export interface IFilledOptions extends CompilerOptions {
 	configFilePath: string;
 	outDir: string;
 	rootDir: string;
 	declarationDir: string;
 }
-export interface IExtendParsedCommandLine extends TypeScriptApi.ParsedCommandLine {
+
+export type IExtendParsedCommandLine = Omit<ConfigResponse, 'options'> & {
 	options: IFilledOptions;
-}
+};
 
 /**
- * load options from tsconfig.json using TypeScript API
+ * 从 tsconfig.json 加载编译选项
  */
-export function loadTsConfigJsonFile(project: string, ts: typeof TypeScriptApi): IExtendParsedCommandLine {
+export function loadTsConfigJsonFile(project: string, api: API): IExtendParsedCommandLine {
 	let path = resolve(process.cwd(), project);
 
 	const sub = resolve(path, 'tsconfig.json');
@@ -23,90 +25,58 @@ export function loadTsConfigJsonFile(project: string, ts: typeof TypeScriptApi):
 		path = sub;
 	}
 
-	const myFormatDiagnosticsHost: TypeScriptApi.FormatDiagnosticsHost = {
-		getCurrentDirectory: ts.sys.getCurrentDirectory,
-		getCanonicalFileName: normalize,
-		getNewLine(): string {
-			return ts.sys.newLine;
-		},
+	const command = api.parseConfigFile(path);
+	const options = command.options as CompilerOptions & { configFilePath?: string };
+
+	return {
+		...command,
+		options: fillOptions(options),
 	};
-
-	const myParseConfigFileHost: TypeScriptApi.ParseConfigFileHost = {
-		onUnRecoverableConfigFileDiagnostic(diagnostic: TypeScriptApi.Diagnostic) {
-			throw new Error(ts.formatDiagnostic(diagnostic, myFormatDiagnosticsHost).trim());
-		},
-		useCaseSensitiveFileNames: false,
-		readDirectory: ts.sys.readDirectory,
-		fileExists: ts.sys.fileExists,
-		readFile: ts.sys.readFile,
-		getCurrentDirectory: ts.sys.getCurrentDirectory,
-	};
-
-	const command = ts.getParsedCommandLineOfConfigFile(path, {}, myParseConfigFileHost) as IExtendParsedCommandLine;
-
-	fillOptions(command.options);
-
-	return command;
 }
 
 /**
- * Set options.outDir & options.rootDir & options.rootDir if they did not set already
- * Note: this will change input options object
- * @public
+ * 补齐 tsconfig 中未显式设置的目录选项
  */
-export function fillOptions(options: TypeScriptApi.CompilerOptions): IFilledOptions {
-	const opts = options as unknown as IFilledOptions;
-	if (!opts.configFilePath) {
-		throw new Error('typescript API has been changed, please report issue to "@idlebox/tsconfig-loader" package');
+export function fillOptions(options: CompilerOptions & { configFilePath?: string }): IFilledOptions {
+	const configFilePath = options.configFilePath;
+	if (!configFilePath) {
+		throw new Error('TypeScript API 返回的编译选项缺少 configFilePath');
 	}
-	if (!opts.rootDir) {
-		opts.rootDir = dirname(opts.configFilePath);
-	}
-	if (!opts.outDir) {
-		opts.outDir = dirname(opts.configFilePath);
-	}
-	if (!opts.declarationDir) {
-		opts.declarationDir = dirname(opts.configFilePath);
-	}
-	return opts;
+
+	return Object.assign(options, {
+		configFilePath,
+		rootDir: options.rootDir ?? dirname(configFilePath),
+		outDir: options.outDir ?? dirname(configFilePath),
+		declarationDir: options.declarationDir ?? dirname(configFilePath),
+	});
 }
 
-/**
- * Get TypeScriptApi.CompilerOptions.rootDir, always string, never undefeined
- * Can be ts.TypeScriptApi.CompilerOptions, but it must loaded from filesystem (like tsc -p)
- * @returns
- */
-export function getSourceRoot(command: TypeScriptApi.ParsedCommandLine | TypeScriptApi.CompilerOptions) {
+export function getSourceRoot(command: IExtendParsedCommandLine | CompilerOptions) {
 	return getRoot(command, 'rootDir');
 }
 
-/**
- * Get TypeScriptApi.CompilerOptions.outDir, always string, never undefeined
- * Can be ts.TypeScriptApi.CompilerOptions, but it must loaded from filesystem (like tsc -p)
- * @returns
- */
-export function getOutputRoot(command: TypeScriptApi.ParsedCommandLine | TypeScriptApi.CompilerOptions) {
+export function getOutputRoot(command: IExtendParsedCommandLine | CompilerOptions) {
 	return getRoot(command, 'outDir');
 }
 
-/**
- * Get the path of loaded tsconfig.json
- * Can be ts.TypeScriptApi.CompilerOptions, but it must loaded from filesystem (like tsc -p)
- * @returns
- */
-export function getProjectConfigFile(command: TypeScriptApi.ParsedCommandLine | TypeScriptApi.CompilerOptions): string {
-	const options: TypeScriptApi.CompilerOptions = command.raw ? (command as TypeScriptApi.ParsedCommandLine).options : (command as TypeScriptApi.CompilerOptions);
-	return options.configFilePath as string;
+export function getProjectConfigFile(command: IExtendParsedCommandLine | CompilerOptions): string {
+	const options = 'options' in command ? command.options : command;
+	const configFilePath = 'configFilePath' in options ? options.configFilePath : undefined;
+	if (typeof configFilePath !== 'string') {
+		throw new TypeError('can not get tsconfig.json path from TypeScript API');
+	}
+	return configFilePath;
 }
 
-function getRoot(command: TypeScriptApi.ParsedCommandLine | TypeScriptApi.CompilerOptions, type: 'outDir' | 'rootDir') {
-	const options: TypeScriptApi.CompilerOptions = command.options ? (command as TypeScriptApi.ParsedCommandLine).options : (command as TypeScriptApi.CompilerOptions);
-	let ret = options[type];
-	if (!ret && options.configFilePath) {
-		ret = dirname(options.configFilePath as string);
+function getRoot(command: IExtendParsedCommandLine | CompilerOptions, type: 'outDir' | 'rootDir') {
+	const options = 'options' in command ? command.options : command;
+	let root = options[type];
+	const configFilePath = 'configFilePath' in options ? options.configFilePath : undefined;
+	if (!root && typeof configFilePath === 'string') {
+		root = dirname(configFilePath);
 	}
-	if (!ret) {
-		throw new TypeError('can not get tsconfig.json path from Typescript API, maybe not compitable version');
+	if (!root) {
+		throw new TypeError('can not get tsconfig.json path from TypeScript API');
 	}
-	return ret;
+	return root;
 }

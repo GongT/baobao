@@ -1,8 +1,9 @@
 {
 	"name": "@idlebox/native-executer",
-	"description": "A simple script to execute typescript file during development.",
-	"version": "0.1.0",
 	"type": "module",
+	"version": "0.1.0",
+	"description": "A simple script to execute typescript file during development.",
+	"keywords": ["typescript", "executer", "runner"],
 	"exports": {
 		".": {
 			"types": "./src/exports.ts",
@@ -24,11 +25,10 @@
 			"default": "./lib.devel/generate-prefix.js"
 		}
 	},
-	"keywords": ["typescript", "executer", "runner"],
 	"scripts": {
 		"prepublishHook:update-exports": "./scripts/update-exports.js",
 		"prepublishHook": "internal-prepublish-hook",
-		"prepack": "mpis-run build",
+		"prepack": "mpis-run build --clean",
 		"build": "mpis-run build",
 		"watch": "mpis-run watch",
 		"clean": "mpis-run clean",

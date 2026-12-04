@@ -1,11 +1,10 @@
 import { logger } from '@idlebox/logger';
 import { shutdown } from '@idlebox/node';
+import { functionToDisposable, registerGlobalLifecycle } from '@idlebox/common';
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type TypeScriptApi from 'typescript';
 import type { IContext } from './config.js';
-import { selfVersion } from './modify-comment.js';
-import { getTypescript } from './tsconfig-loader.js';
+import { createTypescriptApi } from './tsconfig-loader.js';
 
 export async function loadTypescript(context: IContext) {
 	let tsconfigFile: string = resolve(process.cwd(), context.project);
@@ -20,11 +19,15 @@ export async function loadTypescript(context: IContext) {
 		shutdown(1);
 	}
 
-	const ts: typeof TypeScriptApi = await getTypescript(tsconfigFile, logger);
-	logger.log('typescript version: %s; autoindex version: %s', ts.version, selfVersion);
+	const { api, configFiles } = createTypescriptApi(tsconfigFile, {
+		exclude: context.excludePatterns,
+		include: context.includePatterns,
+	});
+	registerGlobalLifecycle(functionToDisposable(() => api.close()));
 
 	return {
-		ts,
+		api,
 		file: tsconfigFile,
+		configFiles,
 	} as const;
 }

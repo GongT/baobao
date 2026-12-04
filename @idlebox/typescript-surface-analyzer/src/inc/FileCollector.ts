@@ -1,7 +1,22 @@
 import type { IMyLogger } from '@idlebox/logger';
 import { getSourceRoot } from '@idlebox/tsconfig-loader';
 import { relative } from 'node:path';
-import type TypeScriptApi from 'typescript';
+import type { Identifier, Node, SourceFile } from 'typescript/unstable/ast';
+import { SyntaxKind } from 'typescript/unstable/ast';
+import {
+	isClassDeclaration,
+	isEnumDeclaration,
+	isExportAssignment,
+	isExportDeclaration,
+	isFunctionDeclaration,
+	isIdentifier,
+	isInterfaceDeclaration,
+	isModuleDeclaration,
+	isNamespaceExport,
+	isStringLiteral,
+	isTypeAliasDeclaration,
+	isVariableStatement,
+} from 'typescript/unstable/ast/is';
 import { showFile } from './logger.js';
 import { MapResolver, type IResolveResult } from './MapResolver.js';
 import { ExportKind, TokenCollector, type ITypescriptFile } from './TokenCollector.js';
@@ -9,22 +24,20 @@ import type { ApiHost } from './tsapi.helpers.js';
 
 export class FileCollector {
 	private readonly sourceRoot: string;
-	private readonly sources = new Map<TypeScriptApi.SourceFile, TokenCollector>();
+	private readonly sources = new Map<SourceFile, TokenCollector>();
 	private readonly resolver: MapResolver;
-	readonly ts: typeof TypeScriptApi;
 	public stripTags: readonly string[] = ['internal'];
 
 	constructor(
 		private readonly api: ApiHost,
-		options: TypeScriptApi.CompilerOptions,
+		options: import('typescript/unstable/sync').CompilerOptions,
 		private readonly logger: IMyLogger,
 	) {
-		this.ts = api.ts;
 		this.sourceRoot = getSourceRoot(options);
 		this.resolver = new MapResolver(this.sourceRoot, options.paths);
 	}
 
-	collect(sourceFiles: TypeScriptApi.SourceFile[]): ITypescriptFile[] {
+	collect(sourceFiles: SourceFile[]): ITypescriptFile[] {
 		this.sources.clear();
 
 		for (const sourceFile of sourceFiles) {
@@ -38,7 +51,7 @@ export class FileCollector {
 
 			this.logger.debug`-> ${collector.relativePath} <-`;
 
-			this.ts.forEachChild(sourceFile, (node: TypeScriptApi.Node) => {
+			sourceFile.forEachChild((node: Node) => {
 				this.tokenWalk(collector, node, this.logger);
 			});
 		}
@@ -50,18 +63,18 @@ export class FileCollector {
 		return relative(this.sourceRoot, abs).replace(/^\/+|^[a-z]:[/\\]+/gi, '');
 	}
 
-	private tokenWalk(collect: TokenCollector, node: TypeScriptApi.Node, logger: IMyLogger): void {
-		if (node.kind === this.ts.SyntaxKind.EndOfFileToken) {
+	private tokenWalk(collect: TokenCollector, node: Node, logger: IMyLogger): void {
+		if (node.kind === SyntaxKind.EndOfFile) {
 			return;
 		}
 
 		const tagMatched = this.api.isTagMatch(node, this.stripTags);
 		if (tagMatched) {
-			logger.verbose` * skip node by tsdoc @${tagMatched}: ${this.ts.SyntaxKind[node.kind]}`;
+			logger.verbose` * skip node by tsdoc @${tagMatched}: ${SyntaxKind[node.kind]}`;
 			return;
 		}
 
-		if (this.ts.isExportDeclaration(node)) {
+		if (isExportDeclaration(node)) {
 			logger.verbose` * found ExportDeclaration ${node.moduleSpecifier?.getText()}`;
 			let reference: IResolveResult;
 			try {
@@ -85,7 +98,7 @@ export class FileCollector {
 
 			if (node.exportClause) {
 				const nodeDefaultType = node.isTypeOnly ? ExportKind.Type : ExportKind.Unknown;
-				if (this.ts.isNamespaceExport(node.exportClause)) {
+				if (isNamespaceExport(node.exportClause)) {
 					// export * as a from 'X';
 					const nameAs = node.exportClause.name;
 					logger.verbose`     is NamespaceExport: ${nameAs.getText()}`;
@@ -127,10 +140,10 @@ export class FileCollector {
 			return;
 		}
 
-		if (this.ts.isExportAssignment(node)) {
+		if (isExportAssignment(node)) {
 			// export default VALUE
 			logger.debug(' * found ExportAssignment');
-			const id: TypeScriptApi.Identifier | undefined = this.ts.isIdentifier(node.expression) ? node.expression : undefined;
+			const id: Identifier | undefined = isIdentifier(node.expression) ? node.expression : undefined;
 
 			collect.setDefault(id, node, ExportKind.Variable);
 
@@ -138,14 +151,14 @@ export class FileCollector {
 		}
 
 		if (!this.api.isExported(node)) {
-			// logger.debug(' * not exported: %s', this.ts.SyntaxKind[node.kind]);
+			// logger.debug(' * not exported: %s', SyntaxKind[node.kind]);
 			return;
 		}
 
-		if (this.ts.isModuleDeclaration(node)) {
+		if (isModuleDeclaration(node)) {
 			logger.debug(' * found ModuleDeclaration');
 			// export namespace|module
-			if (this.ts.isStringLiteral(node.name)) {
+			if (isStringLiteral(node.name)) {
 				this.logger.error('only .d.ts can use <export namespace|module "name">, and analyzer do not support this.', showFile(node));
 			} else {
 				collect.add(node.name, node, ExportKind.Variable);
@@ -154,13 +167,13 @@ export class FileCollector {
 			return;
 		}
 
-		const _isEnumDeclaration = this.ts.isEnumDeclaration(node); // export enum XXX { ... }
-		const _isClassDeclaration = this.ts.isClassDeclaration(node); // export class XXX {}
-		const _isInterfaceDeclaration = this.ts.isInterfaceDeclaration(node); // export interface XXX {}
-		const _isFunctionDeclaration = this.ts.isFunctionDeclaration(node); // export function XXX {}
-		const _isTypeAliasDeclaration = this.ts.isTypeAliasDeclaration(node); // export type x = ...
+		const _isEnumDeclaration = isEnumDeclaration(node); // export enum XXX { ... }
+		const _isClassDeclaration = isClassDeclaration(node); // export class XXX {}
+		const _isInterfaceDeclaration = isInterfaceDeclaration(node); // export interface XXX {}
+		const _isFunctionDeclaration = isFunctionDeclaration(node); // export function XXX {}
+		const _isTypeAliasDeclaration = isTypeAliasDeclaration(node); // export type x = ...
 		if (_isEnumDeclaration || _isClassDeclaration || _isInterfaceDeclaration || _isFunctionDeclaration || _isTypeAliasDeclaration) {
-			logger.verbose(' * found %s', this.ts.SyntaxKind[node.kind]);
+			logger.verbose(' * found %s', SyntaxKind[node.kind]);
 
 			let type = ExportKind.Unknown;
 
@@ -180,12 +193,12 @@ export class FileCollector {
 				collect.add(node.name, node, type);
 			} else {
 				console.error(node);
-				logger.error('missing name of %s', this.ts.SyntaxKind[node.kind], showFile(node));
+				logger.error('missing name of %s', SyntaxKind[node.kind], showFile(node));
 			}
 			return;
 		}
 
-		if (this.ts.isVariableStatement(node)) {
+		if (isVariableStatement(node)) {
 			// export const/let/var ...
 			for (const { name } of node.declarationList.declarations) {
 				for (const id of this.api.findingBindingType(name)) {
@@ -201,6 +214,6 @@ export class FileCollector {
 			return;
 		}
 
-		this.logger.error('Not handled node: %s: %s', this.ts.SyntaxKind[node.kind], node.getText());
+		this.logger.error('Not handled node: %s: %s', SyntaxKind[node.kind], node.getText());
 	}
 }

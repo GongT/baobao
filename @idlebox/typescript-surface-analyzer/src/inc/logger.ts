@@ -1,10 +1,10 @@
 import { createLogger, type IMyLogger } from '@idlebox/logger';
 import type { InspectOptions } from 'node:util';
-import type TypeScriptApi from 'typescript';
+import type { Node } from 'typescript/unstable/ast';
 
 export const consoleLogger: IMyLogger = createLogger('typescript-surface-analyzer');
 
-export function showFile(node: TypeScriptApi.Node) {
+export function showFile(node: Node) {
 	const file = node.getSourceFile();
 	return `(at: ${file.fileName}:${file.getLineAndCharacterOfPosition(node.getStart()).line})`;
 }

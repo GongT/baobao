@@ -167,6 +167,9 @@ class BuildPackageJob extends Job<void> {
 			throw new Error(`子项目 ${this.project.name} 中运行修改检测失败（日志在上方）`);
 		}
 
+		if (typeof result.stdout !== 'string') {
+			throw new TypeError('unshare 打包命令返回了非文本输出');
+		}
 		const filePath = result.stdout.trim();
 		if (!existsSync(filePath)) {
 			this.log(`${CSI}K${CSI}0;3;2m${result.all}${CSI}0m`);

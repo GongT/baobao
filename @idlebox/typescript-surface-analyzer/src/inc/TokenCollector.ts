@@ -1,5 +1,5 @@
 import { inspect, type InspectOptions } from 'node:util';
-import type TypeScriptApi from 'typescript';
+import type { Identifier, ModuleExportName, Node, SourceFile } from 'typescript/unstable/ast';
 import { createColor, createInspectTab } from './logger.js';
 import type { IResolveResult } from './MapResolver.js';
 import { ApiHost } from './tsapi.helpers.js';
@@ -9,23 +9,23 @@ import { relative } from 'node:path';
 import type { inspect as utilsInspect } from 'node:util';
 
 export interface WithOriginal {
-	id?: TypeScriptApi.ModuleExportName;
+	id?: ModuleExportName;
 }
 
 export interface IResolveResultWithNode {
-	node: TypeScriptApi.Node;
+	node: Node;
 	reference: IResolveResult;
 }
 
 export interface IDefaultResult {
-	node: TypeScriptApi.Node;
-	id?: TypeScriptApi.Identifier;
+	node: Node;
+	id?: Identifier;
 	kind: ExportKind;
 }
 
 export interface IIdentifierResult {
-	node: TypeScriptApi.Node;
-	id: TypeScriptApi.ModuleExportName;
+	node: Node;
+	id: ModuleExportName;
 	kind: ExportKind;
 	reference?: IResolveResult & WithOriginal;
 }
@@ -39,7 +39,7 @@ export enum ExportKind {
 }
 
 export interface ITypescriptFile {
-	readonly sourceFile: TypeScriptApi.SourceFile;
+	readonly sourceFile: SourceFile;
 	readonly relativePath: string;
 	readonly absolutePath: string;
 
@@ -55,35 +55,35 @@ export class TokenCollector implements ITypescriptFile {
 
 	public readonly absolutePath: string;
 	constructor(
-		public readonly sourceFile: TypeScriptApi.SourceFile,
+		public readonly sourceFile: SourceFile,
 		public readonly relativePath: string,
 		private readonly logger: IMyLogger,
 	) {
 		this.absolutePath = sourceFile.fileName;
 	}
 
-	add(id: TypeScriptApi.Identifier, node: TypeScriptApi.Node, kind: ExportKind) {
+	add(id: Identifier, node: Node, kind: ExportKind) {
 		const name = ApiHost.idToString(id);
 		if (this.identifiers.has(name)) this.logger.debug('duplicate exported identifier: %s', ApiHost.idToString(id));
 
 		this.identifiers.set(name, { node, id, kind });
 	}
 
-	addRef(id: TypeScriptApi.ModuleExportName, node: TypeScriptApi.Node, reference: IResolveResult & WithOriginal, kind = ExportKind.Unknown) {
+	addRef(id: ModuleExportName, node: Node, reference: IResolveResult & WithOriginal, kind = ExportKind.Unknown) {
 		const name = ApiHost.idToString(id);
 		if (this.identifiers.has(name)) this.logger.debug('duplicate exported identifier: %s', ApiHost.idToString(id));
 
 		this.identifiers.set(name, { node, id, kind, reference });
 	}
 
-	addNamespaceRef(otherFile: IResolveResult, node: TypeScriptApi.Node) {
+	addNamespaceRef(otherFile: IResolveResult, node: Node) {
 		this.references.push({
 			reference: otherFile,
 			node,
 		});
 	}
 
-	setDefault(id: undefined | TypeScriptApi.Identifier, node: TypeScriptApi.Node, kind: ExportKind) {
+	setDefault(id: undefined | Identifier, node: Node, kind: ExportKind) {
 		if (this._defaultExport) this.logger.error('duplicate exported identifier: default');
 		this._defaultExport = { id, node, kind };
 	}
@@ -93,7 +93,7 @@ export class TokenCollector implements ITypescriptFile {
 		return r.startsWith('.') ? r : `./${r}`;
 	}
 
-	createHumanReadableLocation(node: TypeScriptApi.Node) {
+	createHumanReadableLocation(node: Node) {
 		const pos = this.sourceFile.getLineAndCharacterOfPosition(node.getStart());
 		return `${this.relativeToCwd}:${pos.line + 1}:${pos.character + 1}`;
 	}

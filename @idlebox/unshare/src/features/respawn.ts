@@ -1,5 +1,5 @@
 import { commandInPathSync } from '@idlebox/node';
-import { execa, type Options } from 'execa';
+import { execa, type Options, type ResultPromise } from 'execa';
 import { isAbsolute, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { IReadonlyFilesystemPassingOptions } from '../children/readonly-fs.js';
@@ -135,7 +135,7 @@ export function unshareReadonlyFileSystemWithCommand(exec: ICommandOptions) {
 	});
 }
 
-export function spawnReadonlyFileSystemWithCommand<T extends Options>(exec: Omit<ICommandOptions, 'cwd' | 'env'>, options: T = {} as T) {
+export function spawnReadonlyFileSystemWithCommand(exec: Omit<ICommandOptions, 'cwd' | 'env'>, options: Options = {}): ResultPromise {
 	const { options: container_options, unshareArgs } = makeOptions(exec.options);
 	const env_content = {
 		options: container_options,
@@ -143,7 +143,7 @@ export function spawnReadonlyFileSystemWithCommand<T extends Options>(exec: Omit
 		argv: exec.command.argv,
 	};
 
-	const mapped: T = {
+	const mapped: Options = {
 		...options,
 		env: {
 			TMPDIR: '/tmp',

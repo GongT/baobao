@@ -27,11 +27,15 @@ Examples:
 - `"hello {}".format(val)` should be updated to `f"hello {val}"`.
 
 # Transpiling packages
-- All packages can be cleanly built by `pnpm run build`. 
-- Most packages can be checked by `tsc -p src`, which is faster than build, and catch type errors early.
-- Never run build for the root package, it's a meta package and will build everything, this is not the intended usage in most cases.
+
+- All packages can be cleanly built by `pnpm run --filter=xxx build`.
+- Most packages can be checked by `tsc -p xxx/src`, which is faster than build, and catch type errors early, you must execute it before running the clean build.
+- Never run `build` for the root package, it's a meta package and will build everything, this is not the intended usage in most cases.
 - When editing multiple packages, the build order should be considered. Never run build simultaneously for safety reason.
 - Command `node @build-script/package-tools/bins/load.devel.js monorepo-list --sort=b` can be used to list packages in build order, you should remember it's output, since the script may be broken during editing.
+
+# Linting packages
+
 
 # When programming language of user question is unclear:
 
@@ -44,6 +48,9 @@ Examples:
 - follow [code style rules](./coding-style.md).
 - for each language, see files in [languages](./languages) directory for specific rules, skip if file does not exist.
   - for example, for typescript, see [this](./languages/typescript.md).
+- You can lint all packages by running `pnpm run check` in the root. There are no separate lint commands for individual packages.
+  - Full linting is not required in most cases, since it will be done automatically on Github Actions.
+  - `biome check --stdin-file-path=<EDITED_FILE> --unsafe` is enough for most cases.
 
 # When something unclear, buggy or conflicting:
 

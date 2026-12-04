@@ -1,15 +1,20 @@
 import { camelCase, ucfirst } from '@idlebox/common';
 import type { IMyLogger } from '@idlebox/logger';
 import { ensureParentExists, relativePath, writeFileIfChange } from '@idlebox/node';
-import { ExportKind, IgnoreFiles, TypescriptProject, type IIdentifierResult, type ITypescriptFile } from '@idlebox/typescript-surface-analyzer';
+import {
+	ExportKind,
+	IgnoreFiles,
+	TypescriptProject,
+	type IExtendParsedCommandLine,
+	type IIdentifierResult,
+	type ITypescriptFile,
+} from '@idlebox/typescript-surface-analyzer';
 import { dirname } from 'node:path';
-import type TypeScriptApi from 'typescript';
+import type { Identifier, StringLiteral } from 'typescript/unstable/ast';
+import type { API } from 'typescript/unstable/sync';
 import { headerComments, linterInstructions } from './modify-comment.js';
 
-export function idToString(ts: typeof TypeScriptApi, id: TypeScriptApi.StringLiteral | TypeScriptApi.Identifier) {
-	if (ts.isIdentifier(id)) {
-		return id.escapedText.toString();
-	}
+export function idToString(id: Identifier | StringLiteral) {
 	return id.text;
 }
 
@@ -17,8 +22,8 @@ export interface ICreateIndexContext {
 	absoluteImport?: string;
 	stripTags?: readonly string[];
 	extraExcludes?: readonly string[];
-	ts: typeof TypeScriptApi;
-	project: TypeScriptApi.ParsedCommandLine;
+	api: API;
+	project: IExtendParsedCommandLine;
 	outputFileAbs: string;
 	logger: IMyLogger;
 	verbose?: boolean;
@@ -59,7 +64,7 @@ export async function createIndex({
 	logger,
 	outputFileAbs,
 	project,
-	ts,
+	api,
 	absoluteImport,
 	extraExcludes = [],
 	stripTags = ['internal'],
@@ -74,7 +79,7 @@ export async function createIndex({
 		throw new Error(`missing rootDir: ${project.options.configFilePath}`);
 	}
 
-	const p = new TypescriptProject(ts, project, logger);
+	const p = new TypescriptProject(api, project, logger);
 	logger.log('creating index file: %s', outputFileAbs);
 	applyIgnores(p.additionalIgnores, outputFileAbs, extraExcludes);
 
@@ -102,7 +107,7 @@ export async function createIndex({
 		if (file.identifiers) {
 			content.push(`\t// Identifiers (${file.identifiers.size})`);
 			for (const def of file.identifiers.values()) {
-				const id = idToString(ts, def.id);
+				const id = idToString(def.id);
 
 				if (def.reference?.type === 'file') {
 					if (!def.reference.id) {
@@ -134,7 +139,7 @@ export async function createIndex({
 			content.push('\t// Default');
 			let id = '';
 			if (file.defaultExport.id) {
-				id = idToString(ts, file.defaultExport.id);
+				id = idToString(file.defaultExport.id);
 			} else {
 				id = camelCase(file.relativePath);
 				if (file.defaultExport.kind === ExportKind.Class || file.defaultExport.kind === ExportKind.Type) {

@@ -1,5 +1,5 @@
-import { extract } from 'tar/extract';
+import { extract, gzip } from 'tar';
 
 export async function decompressTarGz(sourceTgz: string, outDir: string, strip = 1): Promise<void> {
-	await extract({ gzip: true, file: sourceTgz, cwd: outDir, stripComponents: strip });
+	await extract({ codecs: [gzip], file: sourceTgz, cwd: outDir, strip });
 }

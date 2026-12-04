@@ -1,72 +1,68 @@
 import { relative } from 'node:path';
-import type TypeScriptApi from 'typescript';
+import type { BindingName, Identifier, ModuleExportName, Node, StringLiteral } from 'typescript/unstable/ast';
+import { getJSDocTags, SyntaxKind } from 'typescript/unstable/ast';
+import { isArrayBindingPattern, isIdentifier, isObjectBindingPattern, isOmittedExpression } from 'typescript/unstable/ast/is';
 
 export class ApiHost {
-	constructor(public readonly ts: typeof TypeScriptApi) {}
-
 	static relativePosix(from: string, to: string): string {
 		return relative(from, to).replace(/\\/g, '/');
 	}
 
-	isTagMatch(node: TypeScriptApi.Node, tags: readonly string[]) {
-		for (const item of this.ts.getJSDocTags(node)) {
-			if (item.tagName) {
-				const n = ApiHost.idToString(item.tagName).toLowerCase();
-				if (tags.includes(n)) {
-					return n;
-				}
+	isTagMatch(node: Node, tags: readonly string[]) {
+		for (const item of getJSDocTags(node)) {
+			const name = ApiHost.idToString(item.tagName).toLowerCase();
+			if (tags.includes(name)) {
+				return name;
 			}
 		}
 		return undefined;
 	}
 
-	static idToString(id: TypeScriptApi.Identifier | TypeScriptApi.ModuleExportName) {
-		const i = id as any;
-		return i.escapedText?.toString() ?? id.text;
+	static idToString(id: Identifier | ModuleExportName) {
+		return id.text;
 	}
 
-	idToString(id: TypeScriptApi.Identifier) {
-		return id.escapedText.toString();
+	idToString(id: Identifier) {
+		return id.text;
 	}
 
-	nameToString(name: TypeScriptApi.Identifier | TypeScriptApi.StringLiteral | TypeScriptApi.ModuleExportName) {
-		if (this.ts.isIdentifier(name)) {
-			return name.escapedText.toString();
+	nameToString(name: Identifier | StringLiteral | ModuleExportName) {
+		if (isIdentifier(name)) {
+			return name.text;
 		}
 		return name.text;
 	}
 
-	isExported(n: TypeScriptApi.Node) {
-		const node = n as TypeScriptApi.ExportDeclaration;
-		if (!node.modifiers) {
-			return false; // no any modify
-		}
-		return node.modifiers.findIndex((e) => e.kind === this.ts.SyntaxKind.ExportKeyword) !== -1;
+	isExported(node: Node) {
+		return hasModifier(node, SyntaxKind.ExportKeyword);
 	}
 
-	isDefaultExport(n: TypeScriptApi.Node) {
-		const node = n as TypeScriptApi.ExportDeclaration;
-		if (!node.modifiers) {
-			return false; // no any modify
-		}
-		return node.modifiers.findIndex((e) => e.kind === this.ts.SyntaxKind.DefaultKeyword) !== -1;
+	isDefaultExport(node: Node) {
+		return hasModifier(node, SyntaxKind.DefaultKeyword);
 	}
 
-	findingBindingType(node: TypeScriptApi.BindingName): TypeScriptApi.Identifier[] {
-		const ret: TypeScriptApi.Identifier[] = [];
-		if (this.ts.isObjectBindingPattern(node)) {
+	findingBindingType(node: BindingName): Identifier[] {
+		const ret: Identifier[] = [];
+		if (isObjectBindingPattern(node)) {
 			for (const element of node.elements) {
-				ret.push(...this.findingBindingType(element.name));
+				if (element.name) ret.push(...this.findingBindingType(element.name));
 			}
-		} else if (this.ts.isArrayBindingPattern(node)) {
+		} else if (isArrayBindingPattern(node)) {
 			for (const element of node.elements) {
-				if (!this.ts.isOmittedExpression(element)) {
+				if (!isOmittedExpression(element) && element.name) {
 					ret.push(...this.findingBindingType(element.name));
 				}
 			}
-		} else if (this.ts.isIdentifier(node)) {
+		} else if (isIdentifier(node)) {
 			ret.push(node);
 		}
 		return ret;
 	}
+}
+
+function hasModifier(node: Node, kind: SyntaxKind) {
+	if (!('modifiers' in node) || !Array.isArray(node.modifiers)) {
+		return false;
+	}
+	return node.modifiers.some((modifier: unknown) => typeof modifier === 'object' && modifier !== null && 'kind' in modifier && modifier.kind === kind);
 }

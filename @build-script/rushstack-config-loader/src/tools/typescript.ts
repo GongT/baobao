@@ -53,20 +53,29 @@ export async function typescriptProject(config: ProjectConfig): Promise<ITypeScr
  * @returns
  */
 export async function tsconfig(config: ProjectConfig, alterPath?: string): Promise<IFilledOptions> {
-	const ts = await config.import('typescript');
+	const { API } = await config.import<typeof import('typescript/unstable/sync')>('typescript/unstable/sync');
+	const api = new API({ cwd: config.projectFolder });
 	if (alterPath) {
 		const path = config.rigConfig.tryResolveConfigFilePath(alterPath);
 		if (!path) {
+			api.close();
 			throw new Error(`file not found: ${alterPath}`);
 		}
-		return loadTsConfigJsonFile(path, ts).options;
+		try {
+			return loadTsConfigJsonFile(path, api).options;
+		} finally {
+			api.close();
+		}
 	}
 
-	const tsCfg = await typescriptProject(config);
+	try {
+		const tsCfg = await typescriptProject(config);
 
-	if (tsCfg.project) {
-		return loadTsConfigJsonFile(tsCfg.project, ts).options;
-	} else {
-		return loadTsConfigJsonFile(resolve(config.projectFolder, 'tsconfig.json'), ts).options;
+		if (tsCfg.project) {
+			return loadTsConfigJsonFile(tsCfg.project, api).options;
+		}
+		return loadTsConfigJsonFile(resolve(config.projectFolder, 'tsconfig.json'), api).options;
+	} finally {
+		api.close();
 	}
 }

@@ -39,13 +39,10 @@ async function main() {
 	captureStream.clear();
 	channelClient.start();
 
-	const { ts, file: tsconfigFile } = await loadTypescriptOnce();
+	const { api, file: tsconfigFile, configFiles } = await loadTypescriptOnce();
 
 	try {
-		const { command, configFiles } = loadTsConfigJson(ts, tsconfigFile, {
-			exclude: context.excludePatterns,
-			include: context.includePatterns,
-		});
+		const { command, configFiles: loadedConfigFiles } = loadTsConfigJson(api, tsconfigFile, configFiles);
 
 		if (context.verboseMode) {
 			logger.debug`options: ${command.options}`;
@@ -71,7 +68,7 @@ async function main() {
 		}
 
 		const r = await createIndex({
-			ts,
+			api,
 			project: command,
 			outputFileAbs: outputFile,
 			logger,
@@ -81,7 +78,7 @@ async function main() {
 			banner: context.banner,
 		});
 
-		r.watchFiles.push(...configFiles);
+		r.watchFiles.push(...loadedConfigFiles);
 
 		channelClient.success('autoindex 成功完成', captureStream.getOutput());
 		return r;
