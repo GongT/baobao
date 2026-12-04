@@ -1,5 +1,5 @@
-import { split } from 'split-cmd';
 import { envFlagArgs, envValueArgs } from '#manpage';
+import { split as splitCmd } from 'split-cmd';
 
 const shebangLine = /^(\S+)(?:\s+([\s\S]*))?$/;
 const splitArgument = /^(-S|--split-string=)($|\s)/;
@@ -31,7 +31,7 @@ export class ShebangLine {
 	constructor(line: string) {
 		const trimmed = line.trimEnd();
 		if (!trimmed.startsWith('#!')) {
-			throw new Error(`not a shebang line: "${line}"`);
+			throw new Error(`不是shebang行: "${line}"`);
 		}
 
 		// Remove "#!" and trim leading whitespace after it.
@@ -40,7 +40,7 @@ export class ShebangLine {
 		// Split on the first whitespace boundary only.
 		const match = body.match(shebangLine);
 		if (!match) {
-			throw new Error(`invalid shebang line: "${line}"`);
+			throw new Error(`无效的shebang行: "${line}"`);
 		}
 
 		this.command = match[1];
@@ -52,17 +52,18 @@ export class ShebangLine {
 		if (!this.isEnv || !this.argument) return false;
 
 		/**
-		 * 两个事实:
-		 *   1. env只允许-S在开头，且-S=的行为非常奇怪正常不会出现 | --split-string 也是，并且必须要加=，且=后面不能有东西
-		 *   2. argument前后空格已经删除
+		 * 三个事实:
+		 *   1. env只允许-S在开头，且-S=的行为非常奇怪正常不会出现
+		 *   2. --split-string 也必须在开头，但必须要加=，且=后面不能有东西
+		 *   3. argument前后空格已经删除
 		 */
 		return splitArgument.test(this.argument);
 	}
 
-	private useArgs() {
-		if (!this.isEnv) throw new Error('not using env as interpreter');
+	private useArgs(): readonly string[] {
+		if (!this.isEnv) throw new Error('未使用env作为解释器');
 		if (!this.argument) this.env_args = [];
-		else if (!this.env_args) this.env_args = split(this.argument);
+		else if (!this.env_args) this.env_args = splitCmd(this.argument);
 		return this.env_args;
 	}
 
@@ -74,7 +75,7 @@ export class ShebangLine {
 		const argv = [...this.useArgs()];
 		while (true) {
 			const item = argv.shift();
-			if (!item) break;
+			if (item === undefined) break;
 
 			if (envFlagArgs.includes(item)) {
 				opts.push(item);
@@ -85,7 +86,7 @@ export class ShebangLine {
 				} else {
 					const next = argv.shift();
 					if (!next) {
-						throw new Error(`expected value after ${item}`);
+						throw new Error(`参数“${item}”后面缺少作为值的下一个参数`);
 					}
 					opts.push(`${item}=${next}`);
 				}
