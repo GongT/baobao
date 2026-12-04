@@ -72,7 +72,7 @@ function loadGenerate(url: string): LoadFnOutput {
 		const code = `/*${JSON.stringify([process.execPath, ...cmdline])}*/\n\n${p.stdout}`;
 		log.generate(`成功: ${typeof code}, ${code.length} 个字符`);
 		return {
-			format: 'module',
+			format: 'module-typescript',
 			shortCircuit: true,
 			source: Buffer.from(code, 'utf8'),
 		};
@@ -82,6 +82,7 @@ function loadGenerate(url: string): LoadFnOutput {
 	console.error(`生成进程运行失败: 状态=${p.status}, 信号=${p.signal}`);
 	console.error(`命令行: ${process.execPath} "${cmdline.join('" "')}"`);
 	console.error(`工作目录: ${cwd}`);
+	console.error(`标准错误 -------------------------\n`, p.stderr, '\n-----------------------------------');
 
 	if (p.stderr.includes(protocolMagic)) {
 		const jsonReg = new RegExp(`^${protocolMagic}\\|(.+)$`, 'gm');
