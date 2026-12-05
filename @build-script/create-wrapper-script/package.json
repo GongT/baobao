@@ -1,7 +1,7 @@
 {
 	"name": "@build-script/create-wrapper-script",
 	"type": "module",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"exports": {
 		".": {
 			"types": "./src/create-wrap-script.ts",

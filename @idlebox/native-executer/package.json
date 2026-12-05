@@ -1,7 +1,7 @@
 {
 	"name": "@idlebox/native-executer",
 	"type": "module",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "A simple script to execute typescript file during development.",
 	"keywords": ["typescript", "executer", "runner"],
 	"exports": {
