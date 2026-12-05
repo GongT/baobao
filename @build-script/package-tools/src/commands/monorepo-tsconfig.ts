@@ -13,12 +13,10 @@ export class Command extends CommandDefine {
 	protected override readonly _help = `查找tsconfig.json和src/tsconfig.json\n    如果不在这里，可以在package.json中设置exports['./tsconfig.json'] = './xxxx'`;
 	protected override readonly _arguments = {
 		'--dev': {
-			usage: true,
 			flag: true,
 			description: '也将devDependencies中的包添加到references中',
 		},
 		'--force': {
-			usage: true,
 			flag: true,
 			description: '强制修改，忽略git状态',
 		},

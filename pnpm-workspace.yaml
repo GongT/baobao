@@ -61,3 +61,4 @@ autoInstallPeers: false
 resolvePeersFromWorkspaceRoot: true
 strictPeerDependencies: false
 minimumReleaseAge: 0
+includeWorkspaceRoot: false

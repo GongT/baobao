@@ -15,9 +15,9 @@ export class Command extends CommandDefine {
 	protected override readonly _description = '本地运行npm pack并与npm上的最新版本对比差异';
 	protected override readonly _help = '';
 	protected override readonly _arguments = {
-		'--bump': { usage: true, flag: true, description: '当发现更改时更新package.json，增加版本号0.0.1' },
-		'--output -O': { usage: true, flag: false, description: '输出方式，可设为json' },
-		'--diff': { usage: true, flag: true, description: '输出文件差异对比' },
+		'--bump': { flag: true, description: '当发现更改时更新package.json，增加版本号0.0.1' },
+		'--output -O': { flag: false, description: '输出方式，可设为json' },
+		'--diff': { flag: true, description: '输出文件差异对比' },
 		'--unshare': { flag: false, description: '[linux] 在虚拟环境中运行（不支持bump），传入一个目录，此目录自动overlay' },
 	};
 }

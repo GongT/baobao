@@ -249,6 +249,9 @@ export async function generate(builder: GenerateContext) {
 
 		if (type === 'exec') {
 			typeOutFile.append(`export type IExecFields =`);
+			if (sectionNames.size === 0) {
+				throw new Error(`systemd.exec无法解析文档`);
+			}
 			for (const [_sectionName, iface] of sectionNames) {
 				typeOutFile.append(`\t| ${iface}`);
 			}

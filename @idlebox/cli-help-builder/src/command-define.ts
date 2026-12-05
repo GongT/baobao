@@ -1,8 +1,7 @@
-import { c } from './format.js';
 import type { IArgDefineMap, ICommandDefine } from './types.js';
 
 export abstract class CommandDefine implements ICommandDefine {
-	protected abstract readonly _usage: string;
+	protected readonly _usage: string = '';
 	protected abstract readonly _description: string;
 	protected abstract readonly _help: string;
 	protected readonly _arguments?: IArgDefineMap;
@@ -14,15 +13,7 @@ export abstract class CommandDefine implements ICommandDefine {
 	}
 
 	get usage() {
-		let prefix = '';
-		if (this._arguments) {
-			for (const [key, arg] of Object.entries(this._arguments)) {
-				if (arg.usage) {
-					prefix += `${c('14;3', key)} `;
-				}
-			}
-		}
-		return prefix + this._usage;
+		return this._usage;
 	}
 	get description() {
 		return this._description;

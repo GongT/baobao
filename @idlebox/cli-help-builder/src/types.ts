@@ -4,7 +4,7 @@ export interface ICommandDefine {
 	 */
 	readonly help: string;
 	/**
-	 * 紧接在命令后面的参数
+	 * 紧接在命令后面的帮助信息
 	 */
 	readonly usage: string;
 	/**
@@ -41,10 +41,6 @@ export type IArgDefine = {
 	readonly description: string;
 
 	readonly isHidden?: boolean;
-	/**
-	 * 为true时添加到usage最前面
-	 */
-	readonly usage?: boolean;
 };
 
 export type IArgDefineMap = Record<`-${string}`, IArgDefine>;

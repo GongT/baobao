@@ -11,7 +11,6 @@ import { existsSync } from 'node:fs';
 import { copyFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { defaultConcurrency } from '../common/defaults.js';
-import { pArgS } from '../common/functions/cli.js';
 import { PackageManagerUsageKind, type PackageManager } from '../common/package-manager/driver.abstract.js';
 import { PNPM } from '../common/package-manager/driver.pnpm.js';
 import { increaseVersion } from '../common/package-manager/package-json.js';
@@ -21,7 +20,6 @@ import { cnpmSync } from '../common/shared-jobs/cnpm-sync.js';
 import { executeChangeDetect, type IChangeDetectResult } from '../common/shared-jobs/detect-change-job.js';
 
 export class Command extends CommandDefine {
-	protected override readonly _usage = `${pArgS('--debug')} ${pArgS('--dry')}`;
 	protected override readonly _description = '在monorepo中按照依赖顺序发布修改过的包';
 	protected override readonly _help = '';
 	protected override readonly _arguments = {
@@ -29,7 +27,6 @@ export class Command extends CommandDefine {
 		'--dry': { flag: true, description: '仅检查修改，不发布（仍会修改version字段）' },
 		'--private': { flag: true, description: '即使private=true也执行' },
 		'--concurrency': { flag: false, description: `并发数（默认${defaultConcurrency}）` },
-		// '--no-unshare': { flag: true, description: '不执行unshare逻辑（在linux上默认执行）' },
 	};
 }
 

@@ -11,7 +11,6 @@ export class Command extends CommandDefine {
 	protected override readonly _help = '存在bin同名时，monorepo项目优先于npm包';
 	protected override readonly _arguments = {
 		'--from': {
-			usage: true,
 			flag: false,
 			description: '将外部依赖视为直接依赖 (必须是至少一个项目的依赖，否则找不到)',
 		},
@@ -20,7 +19,6 @@ export class Command extends CommandDefine {
 			description: '将workspace中其他项目的依赖视为此项目的',
 		},
 		'--recursive': {
-			usage: true,
 			flag: true,
 			description: '在workspace的每个项目中分别运行此命令',
 		},

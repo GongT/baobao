@@ -13,11 +13,11 @@ export class Command extends CommandDefine {
 	protected override readonly _description = '创建pnpm monorepo的构建缓存，用于在docker中加速构建';
 	protected override readonly _help = '';
 	protected override readonly _arguments = {
-		'--print': { usage: true, flag: true, description: '输出相关文件的路径' },
-		'--dist': { usage: true, flag: false, description: '将相关文件复制到指定目录' },
-		'--tarball': { usage: true, flag: true, description: '打包为tar, --dist为此文件的路径' },
-		'--force': { usage: true, flag: true, description: '强制覆盖目标文件、目录' },
-		'--pnpmfile': { usage: true, flag: false, description: '如何对待pnpmfile: ignore|copy (默认copy)' },
+		'--print': { flag: true, description: '输出相关文件的路径' },
+		'--dist': { flag: false, description: '将相关文件复制到指定目录' },
+		'--tarball': { flag: true, description: '打包为tar, --dist为此文件的路径' },
+		'--force': { flag: true, description: '强制覆盖目标文件、目录' },
+		'--pnpmfile': { flag: false, description: '如何对待pnpmfile: ignore|copy (默认copy)' },
 	};
 }
 

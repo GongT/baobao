@@ -13,7 +13,8 @@ on:
         required: false
         type: boolean
         default: false
-# env:
+env:
+  DISABLE_TERMINAL: "1"
 #   DEBUG: "executer:early-load ci:* executer"
 
 concurrency:

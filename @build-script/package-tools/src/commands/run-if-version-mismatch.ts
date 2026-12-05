@@ -17,12 +17,10 @@ export class Command extends CommandDefine {
 `;
 	protected override readonly _arguments = {
 		'--no-cache': {
-			usage: true,
 			flag: true,
 			description: '禁用缓存',
 		},
 		'--flush': {
-			usage: true,
 			flag: true,
 			description: '程序成功退出时自动删除npm缓存',
 		},

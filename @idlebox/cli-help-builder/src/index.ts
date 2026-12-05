@@ -5,6 +5,8 @@ import type { IArgDefineMap, ICommandDefine } from './types.js';
 export { CommandDefine } from './command-define.js';
 export type * from './types.js';
 
+const extraParts = /\s+.*$/;
+
 export interface IApplicationHelp {
 	help(command?: string): string;
 	legend(): string;
@@ -16,12 +18,13 @@ export class CliApplicationHelp implements IApplicationHelp {
 	private readonly common_args: IArgDefineMap = {};
 	private hasCommonArgs = false;
 
-	public legend_color = '38;5;11';
-	public argv0_color = '1';
-	public cmd_color = '38;5;10';
-	public arg_color = '38;5;14';
-	public copt_color = '38;5;3';
-	public section_color = '2';
+	public legend_color = '38;5;11'; // 头部文档
+	public argv0_color = '1'; // 命令名
+	public cmd_color = '38;5;10'; // 子命令
+	public arg_color = '38;5;14'; // 专用参数
+	public copt_color = '38;5;3'; // 通用参数
+	public range_color = '38;5;9'; // 范围参数
+	public section_color = '2'; // 文档分区标题
 
 	constructor(
 		private readonly argv0: string,
@@ -34,6 +37,7 @@ export class CliApplicationHelp implements IApplicationHelp {
 		this.cmd_color = '';
 		this.arg_color = '';
 		this.copt_color = '';
+		this.range_color = '';
 		this.section_color = '';
 	}
 
@@ -57,7 +61,32 @@ export class CliApplicationHelp implements IApplicationHelp {
 			}
 			parts.push(c(this.cmd_color, command));
 
-			parts.push(cdef.usage);
+			if (cdef.args) {
+				let cnt = 0;
+				for (const [key, def] of Object.entries(cdef.args)) {
+					if (def.isHidden) continue;
+
+					if (cnt >= 5) {
+						parts.push(c(this.arg_color, '[...]'));
+						break;
+					}
+
+					cnt++;
+					let name = key.replace(extraParts, '');
+					if (!def.flag) {
+						name += `=`;
+					}
+					parts.push(c(this.arg_color, `[${name}]`));
+				}
+			}
+
+			if (cdef.positional) {
+				parts.push(c(this.range_color, `--`), '...');
+			}
+
+			if (cdef.usage) {
+				parts.push(cdef.usage);
+			}
 		}
 
 		if (!command) {

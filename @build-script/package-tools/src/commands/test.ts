@@ -10,7 +10,7 @@ export class Command extends CommandDefine {
 	protected override readonly _arguments = {
 		'--test': {
 			flag: false,
-			usage: true,
+
 			description: '关于test参数的说明',
 		},
 	};

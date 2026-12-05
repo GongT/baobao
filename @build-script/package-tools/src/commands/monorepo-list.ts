@@ -31,10 +31,6 @@ export async function main() {
 	const hasName = argv.flag(['--has-name']) > 0;
 	const hasVersion = argv.flag(['--has-version']) > 0;
 	const noPrivate = argv.flag(['--no-private']) > 0;
-	const un = argv.unused();
-	if (un.length > 0) {
-		throw new ArgumentError.Redundant(argv.getToken(un[0]));
-	}
 
 	const list = _list.filter((e) => {
 		if (hasName && !e.packageJson.name) return false;

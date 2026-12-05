@@ -12,7 +12,7 @@ export class Command extends CommandDefine {
 	protected override readonly _description = '请求cnpm仓库拉取monorepo中的最新版本';
 	protected override readonly _help = pDesc('需要在PATH中存在cnpm命令');
 	protected override _arguments = {
-		'--all': { flag: true, usage: true, description: '同步所有包，默认同步当前工作目录的包' },
+		'--all': { flag: true, description: '同步所有包，默认同步当前工作目录的包' },
 	};
 }
 
