@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { exists, existsSync } from '../fs/exists.js';
-import { mpath } from './mpath/mpath.js';
+import { path as mpath } from '../pathlib/mpath.js';
 
 export interface IFindOptions {
 	/** 从哪开始找，必须是绝对路径 */

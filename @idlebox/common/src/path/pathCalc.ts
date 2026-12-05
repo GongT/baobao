@@ -7,6 +7,8 @@ import { normalizePath } from './normalizePath.js';
  * @param child 子目录
  * @param equalsOk 默认为false，相等不属于父子。设为true则相等返回true
  * @returns 如果parent是child的父目录，则返回true
+ *
+ * @deprecated 改用 path 对象
  */
 export function isPathContains(parent: string, child: string, equalsOk = false): boolean {
 	const nParent = normalizePath(parent);

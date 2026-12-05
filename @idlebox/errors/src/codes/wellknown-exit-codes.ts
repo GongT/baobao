@@ -32,6 +32,8 @@ export enum ExitCode {
 	 */
 	PROGRAM = 66,
 
+	ASSERTION = 67,
+
 	/**
 	 * 由资源引起的错误，例如文件不存在、网络错误等
 	 */

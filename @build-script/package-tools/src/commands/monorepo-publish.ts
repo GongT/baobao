@@ -23,7 +23,6 @@ export class Command extends CommandDefine {
 	protected override readonly _description = '在monorepo中按照依赖顺序发布修改过的包';
 	protected override readonly _help = '';
 	protected override readonly _arguments = {
-		'--debug': { flag: true, description: '详细输出模式' },
 		'--dry': { flag: true, description: '仅检查修改，不发布（仍会修改version字段）' },
 		'--private': { flag: true, description: '即使private=true也执行' },
 		'--concurrency': { flag: false, description: `并发数（默认${defaultConcurrency}）` },

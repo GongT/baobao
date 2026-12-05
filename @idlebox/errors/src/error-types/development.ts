@@ -1,5 +1,6 @@
 import { ExitCode } from '../codes/wellknown-exit-codes.js';
 import { ErrorWithCode, TypeErrorWithCode } from '../common/base.js';
+import { humanReadable } from '../common/human-readable.js';
 import type { IErrorOptions } from '../common/type.js';
 import { _objectName } from '../internals/object-name.js';
 
@@ -64,14 +65,44 @@ export class UseAfterDisposeError extends ProgramError {
 	}
 }
 
-export class Assertion extends SoftwareDefectError {
+interface IAssertErrorOptions extends IErrorOptions {
+	humanReadable?(): string;
+}
+
+export class Assertion extends ErrorWithCode {
+	constructor(message: string, opts?: IAssertErrorOptions) {
+		super(message, ExitCode.ASSERTION, opts);
+		if (opts?.humanReadable) {
+			this[humanReadable] = opts.humanReadable;
+		}
+	}
+
 	static ok(value: unknown, message: string = '断言失败', opts?: IErrorOptions): asserts value {
 		if (!value) {
 			if (!opts?.boundary) {
 				if (!opts) opts = {};
 				opts.boundary = Assertion.ok;
 			}
-			throw new SoftwareDefectError(`${message}: 应为真值, 实际为${typeof value}类型的 "${value}"`, opts);
+
+			if (value === false) {
+				throw new Assertion(message, opts);
+			} else {
+				throw new Assertion(`${message}: 断言应为布尔值, 实际为${typeof value}类型的 "${value}"`, opts);
+			}
+		}
+	}
+
+	static equals(actual: unknown, expected: unknown, message: string = '值不符合预期', opts?: IErrorOptions): void {
+		if (actual !== expected) {
+			const _opts: IAssertErrorOptions = opts ?? {};
+			if (!_opts?.boundary) {
+				_opts.boundary = Assertion.equals;
+			}
+			_opts.humanReadable = () => {
+				return `${message}\n\x1B[38;5;9m- ${expected}\x1B[0m\n\x1B[38;5;10m+ ${actual}\x1B[0m`;
+			};
+			const ee = new Assertion(`${message}: ${expected} !== ${actual}`, _opts);
+			throw ee;
 		}
 	}
 }

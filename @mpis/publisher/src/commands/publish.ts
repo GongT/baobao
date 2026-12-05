@@ -20,7 +20,7 @@ publish命令会执行以下步骤：
 `;
 	protected override _arguments = {
 		'--access': { flag: false, description: '添加 --access，可选值为 public 或 restricted' },
-		'--dry-run': { flag: true, usage: true, description: '模拟发布，但不实际上传包' },
+		'--dry-run': { flag: true, description: '模拟发布，但不实际上传包' },
 		'--force': { flag: true, description: '添加 --force' },
 		'--no-git-checks': { flag: true, description: '添加 --no-git-checks' },
 		'--publish-branch': { flag: false, description: '添加 --publish-branch，默认为“master”' },
@@ -28,7 +28,7 @@ publish命令会执行以下步骤：
 		'--tag': { flag: false, description: '添加 --tag，默认为“latest”' },
 		'--no-git': { flag: true, description: '发布后不进行git commit' },
 		'--registry': { flag: false, description: '指定自定义的npm registry URL' },
-		'--otp': { flag: false, description: '' },
+		'--otp': { flag: false, description: 'OTP' },
 	};
 }
 

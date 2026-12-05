@@ -125,3 +125,11 @@ function monkeyPatch() {
 ```typescript
 const userMapping: Record</*uid:*/ string, Record</*gid:*/ string, /*user_name:*/ string>> = {};
 ```
+
+### Filesystem
+
+**absolute paths**: Always use absolute paths no matter the context. Also includes tooling and scripts during reasoning.
+
+- Use POSIX-style paths (`/`) for cross-platform compatibility, even on Windows.
+- Drive letter for Windows paths should be uppercase, for example: `C:/`. Use DOS device paths (`//?/C:/`) when possible.
+- Deny use of Windows per-drive paths like `C:relative/path`

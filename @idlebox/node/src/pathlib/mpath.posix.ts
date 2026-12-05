@@ -1,9 +1,26 @@
-import assert from 'node:assert/strict';
+/**
+ * posix版API
+ * API参数不需要normalize
+ */
+
+import { Assertion, SoftwareDefectError } from '@idlebox/common';
 import type { IPathInfo } from './types.js';
+export { normalize as _toNamespacedPath } from 'node:path/posix';
 
 const continueSlash = /\/{2,}/g;
+
+/**
+ * posix路径只需把连续多个/合并为一个，没有其他要做的
+ */
 export function normalizeSlash(path: string): string {
+	if (!path) throw new SoftwareDefectError('路径不能为空');
 	return path.replaceAll(continueSlash, '/');
+}
+
+export function validate(path: string, file?: boolean): boolean {
+	if (path.includes('\0')) return false;
+	if (file) return !path.includes('/');
+	return true;
 }
 
 export function _isRoot(path: string): boolean {
@@ -32,7 +49,7 @@ export function _dirname(path: string): string {
 		return '/';
 	}
 
-	assert.notEqual(last, -1, `异常路径状态: ${path}`);
+	Assertion.ok(last !== -1, `异常路径状态: ${path}`);
 	return path.slice(0, last); // with trailing slash removed
 }
 
@@ -43,6 +60,6 @@ export function _split(path: string): IPathInfo {
 	};
 }
 
-export function _assertAbsolute(path: string): void {
-	assert.ok(path.startsWith('/'), `路径不是绝对路径: ${path}`);
+export function toPlatform(path: string): string {
+	return path;
 }

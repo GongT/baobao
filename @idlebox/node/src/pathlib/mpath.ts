@@ -13,7 +13,7 @@ interface IPathApiAll extends IPathApi {
 	readonly posix: IPathApi;
 }
 
-export const mpath: IPathApiAll = {
+export const path: IPathApiAll = {
 	...(isWindows ? w : p),
 	win32: w,
 	posix: p,

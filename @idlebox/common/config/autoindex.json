@@ -1,7 +1,7 @@
 {
 	"$schema": "../../../@build-script/autoindex/autoindex.schema.json",
 	"project": "./src",
-	"exclude": ["**/*.internal.ts", "**/_*/**"],
+	"exclude": ["**/*.internal.ts", "**/_*/**", "**/*.posix.ts", "**/*.win32.ts", "**/*.unified.ts"],
 	"stripTags": ["private"],
 	"banner": "@config/prefix.ts",
 }

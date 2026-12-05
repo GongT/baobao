@@ -19,7 +19,7 @@ pack命令会执行以下步骤：
 
 `;
 	protected override _arguments: IArgDefineMap = {
-		'--out': { flag: false, usage: true, description: '输出文件名，支持%s（包名）和%v（版本号）变量，默认为%s-%v.tgz' },
+		'--out': { flag: false, description: '输出文件名，支持%s（包名）和%v（版本号）变量，默认为%s-%v.tgz' },
 	};
 }
 

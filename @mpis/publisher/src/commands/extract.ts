@@ -19,7 +19,7 @@ extract命令会执行以下步骤：
 
 `;
 	protected override _arguments = {
-		'--out': { flag: false, usage: true, description: '输出路径，默认为 ./.publisher/%s/' },
+		'--out': { flag: false, description: '输出路径，默认为 ./.publisher/%s/' },
 	};
 }
 

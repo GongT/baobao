@@ -19,7 +19,7 @@ const changedFiles = (await $`git diff --name-only --diff-filter=ACMR`).stdout.s
 
 for (const file of cachedFiles) {
 	if (changedFiles.includes(file)) {
-		logger.error`文件 ${file} 同时存在 staged 和 unstaged 的修改，无法提交`;
+		logger.error`文件 ${file} 同时存在 staged 和 unstaged 的修改，禁止此种提交方式`;
 		shutdown(1);
 	}
 }
@@ -37,11 +37,11 @@ const shFiles = cachedFiles.filter((file) => shFileReg.test(file));
 
 logger.info`⌛ 运行代码格式化工具`;
 for (const chunk of arrayChunk(jsFiles, 10)) {
-	await $`pnpm exec biome check --fix --unsafe ${chunk}`;
+	await $x`pnpm exec biome check --fix --unsafe ${chunk}`;
 	await $`git add ${chunk}`;
 }
 for (const chunk of arrayChunk(shFiles, 10)) {
-	await $`shfmt -w -s -ln bash ${chunk}`;
+	await $x`shfmt -w -s -ln bash ${chunk}`;
 	await $`git add ${chunk}`;
 }
 

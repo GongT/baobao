@@ -12,7 +12,9 @@ const doubleSlash = /^[/\\]{2,}[^/\\]/i;
 const anySlash = /[/\\]/;
 const startingSlashes = /^[/\\]+/;
 
-/** @deprecated */
+/**
+ * @deprecated 改用 path 对象
+ */
 export enum PathKind {
 	url = 0,
 	unc = 1,
@@ -22,8 +24,10 @@ export enum PathKind {
 	relative = 5,
 }
 
-/** @deprecated */
-export interface IPathInfo {
+/**
+ * @deprecated 改用 path 对象
+ */
+export interface IPathDesc {
 	kind: PathKind;
 	/**
 	 * 根目录部分
@@ -33,10 +37,12 @@ export interface IPathInfo {
 	url?: URL;
 }
 
-/** @deprecated */
+/**
+ * @deprecated 改用 path 对象
+ */
 export function analyzePath(p: string) {
 	const inp = p;
-	let r: IPathInfo;
+	let r: IPathDesc;
 	if (schema.test(p)) {
 		const u = new URL(p);
 		r = {
@@ -114,7 +120,7 @@ export function analyzePath(p: string) {
  * replace // to /
  * replace \ to /
  * remove ending /
- * @deprecated
+ * @deprecated 改用 path 对象
  */
 export function normalizePath(p: string) {
 	const r = analyzePath(p);
@@ -125,7 +131,9 @@ export function normalizePath(p: string) {
 	return `${r.prefix}/${r.path}`;
 }
 
-/** @deprecated */
+/**
+ * @deprecated 改用 path 对象
+ */
 export function relativePath(from: string, to: string) {
 	const r1 = analyzePath(from);
 	const r2 = analyzePath(to);
