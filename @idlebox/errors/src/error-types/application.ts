@@ -2,15 +2,24 @@ import { ExitCode } from '../codes/wellknown-exit-codes.js';
 import { ErrorWithCode, firstLine } from '../common/base.js';
 import { humanReadable } from '../common/human-readable.js';
 import type { IErrorOptions } from '../common/type.js';
+import { captureStackTrace } from '../common/v8.js';
 import type { Signals } from './nodejs.js';
+
+type IWithStack = {
+	readonly stack: string;
+};
 
 /**
  * 程序因为正常运行结束而退出
  * catch到此错误时应直接重新抛出，不应做其他处理（也不应该忽略）
  */
 export class Exit extends ErrorWithCode {
+	private readonly _stack: IWithStack;
 	constructor(code: number, opts?: IErrorOptions) {
 		super('程序按要求退出', code, opts);
+
+		this._stack = {} as IWithStack;
+		captureStackTrace(this._stack, Exit);
 	}
 
 	static TRACE_CONSTRUCTION = false;
@@ -18,7 +27,7 @@ export class Exit extends ErrorWithCode {
 	override get stack() {
 		let r = `程序按要求退出，返回值为${this.code}。你不应看到此错误：说明有try-catch捕获此异常后未重新抛出。`;
 		r += (new Error().stack || '').replace(firstLine, '此日志产生于：');
-		r += (this.stack || '').replace(firstLine, '错误对象构造于：');
+		r += (this._stack.stack || '').replace(firstLine, '错误对象构造于：');
 		return r;
 	}
 

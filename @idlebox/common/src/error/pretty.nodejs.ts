@@ -1,4 +1,4 @@
-import { relativePath } from '../path/normalizePath.js';
+import { relativePath } from '../path/d/normalizePath.js';
 import { globalObject } from '../platform/globalObject.js';
 import { isNative, isNodeJs, isWeb } from '../platform/os.js';
 import { vscEscapeValue } from './pretty.vscode.js';

@@ -1,3 +1,4 @@
+import { ExitCode } from '../codes/wellknown-exit-codes.js';
 import { humanReadable, type IHumanReadable } from './human-readable.js';
 import type { IErrorOptions } from './type.js';
 import { captureStackTrace } from './v8.js';
@@ -14,6 +15,8 @@ export const firstLineWithEol = /^[^\n]+\n/;
  * @abstract
  */
 export class ErrorWithCode extends Error implements IHumanReadable {
+	static readonly CODE = ExitCode;
+
 	constructor(
 		message: string,
 		public readonly code: number,

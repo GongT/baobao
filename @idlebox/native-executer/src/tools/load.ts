@@ -52,6 +52,7 @@ function loadGenerate(url: string): LoadFnOutput {
 			...process.env,
 			PROTOCOL_MAGIC: protocolMagic,
 			NODE_OPTIONS: '',
+			NATIVE_EXECUTER: 'generate',
 		},
 	});
 

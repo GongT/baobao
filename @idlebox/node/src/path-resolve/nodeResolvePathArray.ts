@@ -2,9 +2,12 @@ import { dirname, resolve } from 'node:path';
 
 export function nodeResolvePathArray(from: string, file = 'node_modules') {
 	const ret: string[] = [];
-	do {
+	let next;
+	while (true) {
 		ret.push(resolve(from, file));
-		from = dirname(from);
-	} while (from !== '/');
+		next = dirname(from);
+		if (next === from) break;
+		from = next;
+	}
 	return ret;
 }

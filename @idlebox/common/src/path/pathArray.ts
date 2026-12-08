@@ -1,45 +1,25 @@
 import { isWindows } from '../platform/os.js';
-import { normalizePath } from './normalizePath.js';
+import { PathArrayPosix } from './pathArray.posix.js';
+import { PathArrayWin32 } from './pathArray.win32.js';
 
 /**
  * PATH_SEPARATOR 是环境变量中表达数组时使用的分隔符。通常用于路径（尤其是Path）
  * 在 Windows 平台是 ';'，在其他平台是 ':'
  */
-export const PATH_SEPARATOR = isWindows ? ';' : ':';
+export const ENV_LIST_SEP = isWindows ? ';' : ':';
 
-/**
- * 处理类似"PATH"的值
- *
- * * 路径分隔符始终是 / 而非 \
- * * 可选项目分隔符（默认根据平台是 : 或 ;）
- */
-abstract class PathArrayAbstract {
-	private readonly array: string[] = [];
+export interface PathArray {
+	/**
+	 * 分隔符，默认情况下，Windows 平台是 ';'，其他平台是 ':'
+	 * 可在构造函数中传入自定义分隔符，但必须是单个字符
+	 */
+	readonly sep: string;
 
-	constructor(
-		init: string | string[] = [],
-		private readonly sep: string = PATH_SEPARATOR,
-	) {
-		if (sep.length !== 1) throw new Error(`路径分隔符必须是单个字符，不能是 "${sep}"`);
-		if (init.length) {
-			if (Array.isArray(init)) {
-				for (const item of init) {
-					this.add(item);
-				}
-			} else {
-				this.add(init);
-			}
-		}
-	}
+	/** 长度 */
+	readonly size: number;
 
-	clone(): PathArrayAbstract {
-		const Cls = this.constructor as any;
-		return new Cls(this.array);
-	}
-
-	get size() {
-		return this.array.length;
-	}
+	/** 复制当前对象 */
+	clone(): PathArray;
 
 	/**
 	 * 添加value到数组
@@ -47,171 +27,78 @@ abstract class PathArrayAbstract {
 	 * @param first 是否将路径添加到数组的开头
 	 * @param force 是否强制添加路径，即使它已经存在（将会移动到开头或末尾）
 	 */
-	add(value: string, first: boolean = false, force: boolean = false) {
-		for (const part of this.split(value)) {
-			if (force) {
-				this._delete(part);
-			}
-			this._add(part, first);
-		}
-	}
-
-	protected _add(normalizedPath: string, prepend: boolean = false) {
-		if (this.has(normalizedPath)) return false;
-		if (prepend) {
-			this.array.unshift(normalizedPath);
-		} else {
-			this.array.push(normalizedPath);
-		}
-		return true;
-	}
+	add(value: string, first?: boolean, force?: boolean): boolean;
 
 	/**
-	 * 从对象中删除给定的路径，支持传入单个路径或是字符串表达的数组（/a:/b:/c）
+	 * 规范化路径
+	 * - windows上将 / 改为 \
+	 * - 其他平台什么也不做
 	 */
-	delete(value: string) {
-		let anyRet = false;
-		for (const part of this.split(value)) {
-			anyRet = anyRet || this._delete(part);
-		}
-		return anyRet;
-	}
+	normalize(value: string): string;
 
 	/**
-	 * 从对象中删除给定的标准化路径
-	 *
-	 * 如果有重复项，会删除全部
+	 * 重新初始化，清空所有路径
+	 */
+	clear(): void;
+	/**
+	 * 从对象中删除给定的路径
+	 * @param value 路径，允许传入单个路径或是字符串表达的数组（/a:/b:/c）
 	 * @returns 是否成功删除了至少一个路径
 	 */
-	protected _delete(normalizedPath: string) {
-		let found = false;
-		while (true) {
-			const index = this.array.indexOf(normalizedPath);
-			if (index !== -1) {
-				this.array.splice(index, 1);
-				found = true;
-			} else {
-				break;
-			}
-		}
-		return found;
-	}
+	delete(value: string): boolean;
+	/**
+	 * 检查当前对象中是否包含给定的路径
+	 * @param value 路径，只允许传入单个
+	 */
+	has(value: string): boolean;
 
 	/**
 	 * 将给定的字符串按照路径分隔符拆分成数组，并对每个路径进行标准化
 	 *
 	 * 不修改当前对象
 	 */
-	split(value: string): string[] {
-		return value.split(this.sep).map((p) => this.normalize(p));
-	}
-
-	/**
-	 * 检查当前对象中是否包含给定的路径
-	 */
-	has(value: string) {
-		return this.array.includes(this.normalize(value));
-	}
-
-	/**
-	 * 将给定的路径标准化，可以是相对路径或绝对路径
-	 */
-	abstract normalize(path: string): string;
+	split(value: string): string[];
 
 	/**
 	 * 转换成环境变量形式的字符串
 	 */
-	toString(): string {
-		return this.array.join(this.sep);
-	}
+	toString(): string;
 
 	/**
 	 * 获取当前对象的路径数组副本
 	 */
-	toArray(): string[] {
-		return this.array.slice();
-	}
+	toArray(): string[];
 
 	/**
 	 * 递归遍历当前对象的路径数组
 	 */
-	[Symbol.iterator]() {
-		return this.array.values();
-	}
+	[Symbol.iterator](): IterableIterator<string>;
 
 	/**
 	 * 获取当前对象的路径数组的迭代器
 	 */
-	values() {
-		return this.array.values();
-	}
+	values(): IterableIterator<string>;
 
 	/**
-	 * 将给定的路径部分拼接到当前对象的**每个**路径上
+	 * 将给定的路径部分拼接到当前对象的**每个**路径后
 	 *
 	 * 返回拼接结果，不修改当前对象
 	 */
-	joinpath(part: string) {
-		return this.array.map((p) => `${p}/${part}`);
-	}
+	joinpath(part: string): Iterable<string>;
+}
 
-	clear() {
-		this.array.length = 0;
-	}
+interface PathArrayCtor {
+	new (init?: string | string[], sep?: string): PathArray;
 }
 
 /**
- * 处理类似"PATH"的值，Windows模式
- *
- * * 不区分大小写
- * * 分隔符是 ;
+ * 当前平台的{PathArray}实现
+ *  - Windows 平台使用 {PathArrayWin32}
+ * 	> * 不区分大小写
+ *  > * 分隔符是 `;`
+ *  - 其他平台使用 {PathArrayPosix}
+ *  > * 分隔符是 `:`
  */
-export class PathArrayWindows extends PathArrayAbstract {
-	private readonly caseMap = new Map<string, string>();
-
-	override normalize(path: string) {
-		return normalizePath(path);
-	}
-
-	override clear(): void {
-		super.clear();
-		this.caseMap.clear();
-	}
-
-	override _add(normalizedPath: string) {
-		const lcase = normalizedPath.toLowerCase();
-		if (this.caseMap.has(lcase)) {
-			return false;
-		}
-		this.caseMap.set(lcase, normalizedPath);
-		return super._add(lcase);
-	}
-
-	override _delete(normalizedPath: string) {
-		const lcase = normalizedPath.toLowerCase();
-		this.caseMap.delete(lcase);
-		return super._delete(lcase);
-	}
-
-	override has(path: string): boolean {
-		return this.caseMap.has(this.normalize(path).toLowerCase());
-	}
-}
-
-/**
- * 处理类似"PATH"的值，Posix模式
- *
- * * 分隔符是 :
- */
-export class PathArrayPosix extends PathArrayAbstract {
-	override normalize(path: string) {
-		return normalizePath(path);
-	}
-}
-
-const TypePathArrayAbstract = isWindows ? PathArrayWindows : PathArrayPosix;
-
-/**
- * 根据当前平台选择合适的 PathArray 实现，Windows 平台使用 PathArrayWindows，其他平台使用 PathArrayPosix
- */
-export class PathArray extends TypePathArrayAbstract {}
+export const PathArray: PathArrayCtor = isWindows ? PathArrayWin32 : PathArrayPosix;
+// biome-ignore lint/complexity/noUselessRename: TODO: autoindex 需要支持“来源文件在黑名单中”的情况
+export { PathArrayPosix as PathArrayPosix, PathArrayWin32 as PathArrayWin32 };

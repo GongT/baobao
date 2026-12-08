@@ -1,4 +1,4 @@
-import { isAbsolute } from '../path/isAbsolute.js';
+import { isAbsolute } from '../path/d/isAbsolute.js';
 
 const padding = /^(?<padding> {4})at (?:(?:async|new) )?/.source;
 const func_call = /(?<func_name>[^/\\\s]+) (?:\[as (?<func_alias>[^\]]+)] )?/.source;

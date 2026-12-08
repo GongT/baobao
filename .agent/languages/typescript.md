@@ -12,6 +12,7 @@
 - for local imports, `.js` extension is required, and no `.ts` extension is allowed, only allow relative paths or package private (imports field in package.json).
   - this is also applicable to test files.
 - deny default export, only named exports are allowed.
+- should not import symbols from any re-export files (eg. package entry, autoindex.ts, index.ts, etc.), only import from the original source file.
 
 ## error handling
 

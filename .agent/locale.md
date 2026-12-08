@@ -39,6 +39,23 @@
 
 ## How to respond to code review
 
-1. Should use Chinese.
-2. Focus on reviewing cases where comments and README files have not been updated in sync with code changes.
-3. TypeScript files should not import symbols from autoindex(.*) files.
+The result:
+- Should be in Chinese.
+- List details of the problems found in `REVIEW.md` file.
+- Plan first, modify codes after confirm.
+
+Problem template: (recommended)
+
+```markdown
+
+- 部分注释与代码逻辑不符  
+    [file.ts](./@some/path/src/file.ts#L100-L102)
+  
+  > *详细说明（如果需要），以及建议的解决方案*
+
+- some_function 命名不符合规范  
+    [file2.ts](./@some/path/src/file2.ts#L100-L102)
+  
+  > 要求使用 camelCase，建议改为 `someFunction`
+
+```

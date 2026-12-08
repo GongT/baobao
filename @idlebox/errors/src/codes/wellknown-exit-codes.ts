@@ -12,7 +12,7 @@ export enum ExitCode {
 	INTERRUPT = 2,
 
 	/**
-	 * 使用方式错误，例如传入了不正确的参数
+	 * 使用方式错误、传入了不正确的参数，例如文件名包含非法字符等
 	 */
 	USAGE = 3,
 
@@ -38,6 +38,21 @@ export enum ExitCode {
 	 * 由资源引起的错误，例如文件不存在、网络错误等
 	 */
 	RESOURCE = 100,
+
+	/**
+	 * 错误操作，例如写入只读文件
+	 */
+	INVALID_OPERATION = 102,
+
+	/**
+	 * 操作对象不存在
+	 */
+	NOT_FOUND = 103,
+
+	/**
+	 * 操作对象已存在
+	 */
+	ALREADY_EXISTS = 104,
 
 	/**
 	 * 重复操作，例如重复调用dispose

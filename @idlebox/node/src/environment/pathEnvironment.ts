@@ -6,7 +6,7 @@ import { cleanupEnvironment, getEnvironment } from './getEnvironment.js';
  */
 export class PathEnvironment extends PathArray {
 	private readonly name: string;
-	private readonly env: NodeJS.ProcessEnv;
+	declare private readonly env: NodeJS.ProcessEnv;
 
 	/**
 	 * @param varName 环境变量的名称，默认 'Path' 或 'PATH'
@@ -14,10 +14,11 @@ export class PathEnvironment extends PathArray {
 	 */
 	constructor(varName = isWindows ? 'Path' : 'PATH', env: NodeJS.ProcessEnv = process.env) {
 		const { name, value } = getEnvironment(varName, env);
-		super('');
+		super();
 
 		this.name = name;
-		this.env = env;
+		Object.defineProperty(this, 'env', { value: env, enumerable: false });
+		// this.env = env;
 
 		// 必须在设置好env后才能添加初始路径，否则无法使用save()
 		if (value) this.add(value);
@@ -26,12 +27,9 @@ export class PathEnvironment extends PathArray {
 	}
 
 	override add(p: string) {
-		const pSize = this.size;
-		super.add(p);
-		if (pSize !== this.size) {
-			this.save();
-		}
-		return this;
+		const r = super.add(p);
+		this.save();
+		return r;
 	}
 	override clear() {
 		const change = this.size > 0;

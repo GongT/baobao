@@ -4,6 +4,8 @@ import { shutdown } from '@idlebox/node';
 import { execa } from 'execa';
 import { monorepoRoot } from './common/paths/root.js';
 
+Object.assign(global, { DISABLE_PRETTY_ERROR: true });
+
 const $x = execa({
 	cwd: monorepoRoot,
 	stdio: 'inherit',

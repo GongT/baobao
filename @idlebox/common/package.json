@@ -13,6 +13,13 @@
 		},
 		"./package.json": "./package.json"
 	},
+	"imports": {
+		"#path-regexp": {
+			"early-loader": "./src/path/analyze.generator.ts",
+			"types": "./src/path/analyze.generated.ts",
+			"default": "./lib/path/analyze.generated.js"
+		}
+	},
 	"scripts": {
 		"prepublishHook": "internal-prepublish-hook",
 		"prepack": "mpis-run build --clean",
