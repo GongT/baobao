@@ -7,7 +7,7 @@ export async function findBinary(name: string, base: string | URL, binaryName?: 
 	if (!packageJsonPath) return null;
 
 	const content = await import(packageJsonPath, { with: { type: 'json' } });
-	const value = handle(content, binaryName);
+	const value = handle(content.default ?? content, binaryName);
 	if (!value) return null;
 	return join(dirname(packageJsonPath), value);
 }

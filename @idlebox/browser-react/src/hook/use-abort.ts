@@ -34,7 +34,7 @@ export function useAbort() {
 		};
 	}, NeverChanging);
 
-	return aborterRef.current;
+	return aborterRef;
 }
 
 /**

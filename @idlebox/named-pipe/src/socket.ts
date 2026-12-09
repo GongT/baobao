@@ -8,6 +8,7 @@ export abstract class NamedSocket extends NamedPipeBase {
 	private async listen(reader: PassThrough) {
 		const clients: Socket[] = [];
 		const s = createServer((conn) => {
+			clients.push(conn);
 			conn.write = () => {
 				throw new Error('读取模式不支持write');
 			};

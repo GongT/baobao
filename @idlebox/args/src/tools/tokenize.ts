@@ -64,7 +64,7 @@ export function tokenize(inputs: IArgumentList, parser?: ApplicationArguments): 
 				flag = match.groups.long_flag;
 			}
 
-			if (value) {
+			if (value !== undefined) {
 				tokens.push(new BothToken(parser, { index, total }, { name: flag, short, value }));
 			} else {
 				tokens.push(new FlagToken(parser, { index, total }, { name: flag, short }));

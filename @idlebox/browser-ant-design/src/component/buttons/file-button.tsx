@@ -49,7 +49,7 @@ export function FileButton({ onChange, id, className, children = '选择文件',
 	}
 
 	return (
-		<Upload beforeUpload={onBeforeUpload} disabled={props.disabled} fileList={[]} onRemove={handleRemove}>
+		<Upload accept={accept} beforeUpload={onBeforeUpload} disabled={props.disabled} fileList={[]} onRemove={handleRemove}>
 			<Button className={mergeClasses(className, classes.button)} id={id} {...props} icon={icon}>
 				{children}
 			</Button>

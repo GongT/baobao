@@ -43,6 +43,7 @@ export class Cursor {
 
 		return new Promise((resolve, reject) => {
 			sleep(timeout).finally(() => {
+				read.off('data', onData);
 				reject(new TimeoutError(timeout, 'DSR'));
 			});
 			const onData = (data: Buffer) => {

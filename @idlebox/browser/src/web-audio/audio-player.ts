@@ -120,13 +120,20 @@ export class MediaForPlayback {
 		return appender;
 	}
 
+	private current_media_source?: string;
 	playToNewAudioElement() {
 		const audio = new HtmlAudioPlayer();
+		if (this.current_media_source) URL.revokeObjectURL(this.current_media_source);
+		this.current_media_source = URL.createObjectURL(this.mediaSource);
 
 		audio.onEnd(() => {
+			if (this.current_media_source) {
+				URL.revokeObjectURL(this.current_media_source);
+				this.current_media_source = '';
+			}
 			this.dispose();
 		});
-		audio.element.src = URL.createObjectURL(this.mediaSource);
+		audio.element.src = this.current_media_source;
 
 		return audio;
 	}
@@ -142,6 +149,10 @@ export class MediaForPlayback {
 
 	dispose() {
 		// console.log('[media source %d] dispose()', this.id);
+		if (this.current_media_source) {
+			URL.revokeObjectURL(this.current_media_source);
+			this.current_media_source = '';
+		}
 		for (const obj of this.disList) {
 			obj.dispose();
 		}

@@ -37,25 +37,45 @@
 
 - "in code files" means inside a file with a code extension (e.g., .ts, .js, .py, etc.) and code blocks in markdown. including comments in it.
 
-## How to respond to code review
+## How to review code
 
-The result:
+#### The result:
 - Should be in Chinese.
 - List details of the problems found in `REVIEW.md` file.
-- Plan first, modify codes after confirm.
+- If `REVIEW.md` file already exists, append the new problems to it.
+- Plan first, modify codes only after confirm.
+- `.agent/last-review.txt` is the state file to record the last reviewed commit hash.
 
-Problem template: (recommended)
+#### You can do three kinds of review:
+1. Review worktree changes and/or last commit
+2. Review the code since "last review"
+3. Review the whole project
+
+For job 1, don't write the state file. (REVIEW.md is still required)
+
+Both job 2 and 3, you need to write the state file.
+
+When you are asked to do job 2, but you can't find the state file, you should tell the user that you can't complete the task.
+
+#### Problem template: (recommended not enforce)
 
 ```markdown
-
 - 部分注释与代码逻辑不符  
     [file.ts](./@some/path/src/file.ts#L100-L102)
   
-  > *详细说明（如果需要），以及建议的解决方案*
+  > *详细说明（如果需要），以及建议的解决方案*  
+  > 注释中说“Windows路径使用\”，代码中却使用了“/”  
+  > 根据上下文和提交记录，建议更正注释
 
-- some_function 命名不符合规范  
+- “some_function”命名不符合规范  
     [file2.ts](./@some/path/src/file2.ts#L100-L102)
   
-  > 要求使用 camelCase，建议改为 `someFunction`
+  > 本项目要求使用 camelCase，建议改为 `someFunction`
 
+- 条件语句隐式类型转换  
+    [usage.ts](./@some/path/src/usage.ts#L10)
+    [define.ts](./@some/path/src/define.ts#L123-L456)
+  
+  > 语句`if (param1) throw ..`中，param1是一个可选参数。当其为0时输入有意义却被跳过  
+  > 建议显示检查是否为undefined
 ```

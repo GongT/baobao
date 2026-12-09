@@ -15,6 +15,5 @@ export class Geometry {
 	onChange(fn: () => void) {
 		const debouncedFn = debounce(fn);
 		this.stream.on('resize', debouncedFn);
-		this.stream.on('resize', debouncedFn);
 	}
 }

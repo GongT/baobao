@@ -37,10 +37,10 @@ export function validate(path: string, file?: boolean): boolean {
 	if (startSlash < 2) {
 		// 非/开头、相对于驱动器的路径、带驱动器的绝对路径
 		// 路径中唯一可能出现冒号的位置是驱动器部分，例如 C:abc
-		return path.lastIndexOf(':') !== 1;
+		return path.lastIndexOf(':') === 1;
 	} else if (startSlash === 2) {
 		// 统一路径，唯一可能出现冒号的是驱动器部分，例如 \\?\C:abc
-		return path.lastIndexOf(':') !== 5;
+		return path.lastIndexOf(':') === 5;
 	} else {
 		return false; // windows不允许这种
 	}

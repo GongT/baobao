@@ -5,10 +5,10 @@ import { pipeline } from 'node:stream/promises';
 import { AsyncLock } from './common/AsyncLock.js';
 import { LossyAsyncQueue } from './common/AsyncQueue.js';
 import { CacheFile } from './common/CacheFile.js';
-import { MemoryCacheController } from './common/MemoryCacheController.js';
-import { StreamReceiver } from './common/StreamReceiver.js';
 import { Md5Hasher } from './common/cacheFileStreamer.js';
 import { makeEmptyFile } from './common/makeEmptyFile.js';
+import { MemoryCacheController } from './common/MemoryCacheController.js';
+import { StreamReceiver } from './common/StreamReceiver.js';
 import type { ISectionData } from './common/types.js';
 
 interface ILive {
@@ -31,10 +31,10 @@ export const defaults = {
 };
 
 enum TriggerKind {
-	manual = 0,
-	timer = 1,
-	dataRecv = 2,
-	sync = 3,
+	manual = 1,
+	timer,
+	dataRecv,
+	sync,
 }
 
 export async function createSectionBuffer<MetaType>(options: ISectionBufferOptions<MetaType>) {
@@ -226,7 +226,7 @@ export class SectionBuffer<MetaType> extends AsyncDisposable {
 		await makeEmptyFile(target, this.options.fileSize);
 		// console.log('    empty file created: %s bytes', this.options.fileSize);
 
-		const fd = await open(target, 'r+');
+		await using fd = await open(target, 'r+');
 
 		// console.log('memory: [%s]', humanSize(this.mem.memoryUsage()), this.mem.viewState());
 		// const { data: dataSaved, usage: diskUsage } = this.file.calcSize();
@@ -237,7 +237,7 @@ export class SectionBuffer<MetaType> extends AsyncDisposable {
 		// 	this.file.parts
 		// );
 
-		const emitter = await this.file.startEmitting();
+		await using emitter = await this.file.startEmitting();
 		try {
 			while (true) {
 				const chunk = this.mem.shift();
@@ -291,7 +291,6 @@ export class SectionBuffer<MetaType> extends AsyncDisposable {
 			this._onComplete.fire(true);
 		} finally {
 			this._rebuilding = false;
-			await emitter.dispose();
 		}
 	}
 }

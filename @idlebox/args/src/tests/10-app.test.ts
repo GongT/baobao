@@ -82,7 +82,7 @@ describe('basic usage', () => {
 		});
 	});
 
-	suite_steps(['--opt1', 'value1', '--opt2=value2', '--flag'], (it) => {
+	suite_steps(['--opt1', 'value1', '--opt2=value2', '--flag', '--empty-opt='], (it) => {
 		it('can find flag', (reader) => {
 			reader.flag(['--flag']);
 			expect(reader.getToken('--flag')?.index).to.equal(3);
@@ -96,6 +96,10 @@ describe('basic usage', () => {
 			reader.single(['--opt2']);
 			expect(reader.getToken('--opt2')?.index).to.equal(2);
 			expect(reader.getToken('value2')?.index).to.equal(2);
+		});
+		it('can find empty-opt', (reader) => {
+			reader.single(['--empty-opt']);
+			expect(reader.getToken('--empty-opt')?.index).to.equal(4);
 		});
 	});
 });

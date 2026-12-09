@@ -7,6 +7,7 @@ export function execveOrSpawn(command: ICommandToRun): never {
 			...process.env,
 			...command.extraEnv,
 		};
+		if (command.cwd) process.chdir(command.cwd);
 
 		// console.log(command.commands);
 		process.execve(command.commands[0], command.commands, env);
@@ -15,6 +16,7 @@ export function execveOrSpawn(command: ICommandToRun): never {
 		const r = execaSync(command.commands[0], command.commands.slice(1), {
 			env: command.extraEnv,
 			stdio: 'inherit',
+			cwd: command.cwd,
 		});
 		process.exit(typeof r.exitCode === 'number' ? r.exitCode : 1);
 	}

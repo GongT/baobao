@@ -34,9 +34,9 @@ export function escapeRegExp(str: string) {
 }
 
 /**
- *
+ * 编译一个匹配指定tag的正则表达式，支持通配符，期望行为与debug包一致
  * @param tag tag to match, e.g. "app:db:insert"
- * @returns a RegExp, eg. /(^|\s)(\\*|app:\\*|app:db:\\*|app:db:insert)($|\s)/
+ * @returns a RegExp, eg. /(^|\s|,)(\\*|app:\\*|app:db:\\*|app:db:insert)($|\s|,)/
  */
 export function compile_match_regex(tag: string, invert = false): RegExp {
 	const parts = tag.split(':');
@@ -50,7 +50,7 @@ export function compile_match_regex(tag: string, invert = false): RegExp {
 		regs.push(`${escapeRegExp(comb.join(':'))}:\\*`);
 	}
 	regs.push(escapeRegExp(tag));
-	return new RegExp(`(?:^| )(${invert ? '-' : ''})(${regs.join('|')})(?:$| )`, 'i');
+	return new RegExp(`(?:^|\\s|,)(${invert ? '-' : ''})(${regs.join('|')})(?:$|\\s|,)`, 'i');
 }
 
 /**

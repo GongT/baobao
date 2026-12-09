@@ -11,7 +11,7 @@ export class AlternativeScreen {
 	 */
 	public enable(clear = false) {
 		if (this.hasEnabled) return;
-		process.stderr.write(`${CSI}?1049h`);
+		this.terminal.stream.write(`${CSI}?1049h`);
 		if (clear) this.terminal.erase.all();
 		this.hasEnabled = true;
 	}
@@ -23,7 +23,7 @@ export class AlternativeScreen {
 	public disable(clear = false) {
 		if (!this.hasEnabled) return;
 		if (clear) this.terminal.erase.all();
-		process.stderr.write(`${CSI}?1049l`);
+		this.terminal.stream.write(`${CSI}?1049l`);
 		this.hasEnabled = false;
 	}
 

@@ -48,6 +48,7 @@ export abstract class ChildProcessExecuter<T> extends Job<T> {
 	}
 
 	private async _kill() {
+		if (!this.process) return;
 		this.send_singal('SIGKILL');
 		await Promise.race([this.process, timeout(2000, '操作系统异常，无法使用SIGKILL杀死进程')]);
 	}

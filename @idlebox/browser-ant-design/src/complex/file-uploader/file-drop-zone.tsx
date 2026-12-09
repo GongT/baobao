@@ -161,6 +161,7 @@ export function FileDropZone({
 			if (onBeforeUpload) {
 				const shouldUpload = await onBeforeUpload(file);
 				if (shouldUpload === false) {
+					setState({ state: DropControlState.Idle });
 					return true;
 				}
 			}
