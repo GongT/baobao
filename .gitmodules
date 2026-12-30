@@ -1,0 +1,3 @@
+[submodule ".agent/shared"]
+	path = .agent/shared
+	url = https://github.com/GongT/agent-prompt.git
