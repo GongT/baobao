@@ -135,7 +135,6 @@ export async function main() {
 	}
 	await writeJsonFile(rootTsconfig, {
 		compilerOptions: {
-			esModuleInterop: true,
 			outDir: './lib',
 			moduleResolution: 'Node',
 			module: 'ESNext',
